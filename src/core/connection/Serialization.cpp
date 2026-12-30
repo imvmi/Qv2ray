@@ -29,6 +29,18 @@ namespace Qv2ray::core::connection
                 TLSOptionsFilter(conf);
                 connectionConf << std::pair{ *aliasPrefix, conf };
             }
+            else if (link.startsWith("trojan://"))
+            {
+                auto conf = trojan::Deserialize(link, aliasPrefix, errMessage);
+                TLSOptionsFilter(conf);
+                connectionConf << std::pair{ *aliasPrefix, conf };
+            }
+            else if (link.startsWith("hysteria2://") || link.startsWith("hy2://"))
+            {
+                auto conf = hysteria2::Deserialize(link, aliasPrefix, errMessage);
+                TLSOptionsFilter(conf);
+                connectionConf << std::pair{ *aliasPrefix, conf };
+            }
             else if (link.startsWith("vmess://"))
             {
                 auto conf = vmess::Deserialize(link, aliasPrefix, errMessage);

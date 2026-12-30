@@ -47,3 +47,48 @@ TEST_CASE("Xray Compatibility Filter")
         REQUIRE(QJsonIO::GetValue(outbound, "streamSettings", "tlsSettings").toObject() == QJsonObject{ { "serverName", "a" } });
     }
 }
+
+TEST_CASE("Options without a widget are kept")
+{
+    QvTestApplication app;
+
+    SECTION("DNS")
+    {
+        const auto dns = QJsonDocument::fromJson(R"({
+            "hosts": { "a.com": [ "1.1.1.1", "2.2.2.2" ], "b.com": "c.com" },
+            "servers": [ "8.8.8.8", { "address": "1.1.1.1", "domains": [ "geosite:cn" ], "skipFallback": true, "timeoutMs": 3000 } ],
+            "queryStrategy": "UseSystem",
+            "serveStale": true
+        })")
+                             .object();
+        const auto result = GenerateDNS(DNSObject::fromJson(dns));
+        REQUIRE(result["hosts"].toObject() == dns["hosts"].toObject());
+        REQUIRE(result["queryStrategy"].toString().toStdString() == "UseSystem");
+        REQUIRE(result["serveStale"].toBool());
+        const auto server = result["servers"].toArray()[1].toObject();
+        REQUIRE(server["skipFallback"].toBool());
+        REQUIRE(server["timeoutMs"].toInt() == 3000);
+    }
+
+    SECTION("Rules")
+    {
+        const auto json = QJsonDocument::fromJson(R"({
+            "type": "field", "domain": [ "geosite:cn" ], "attrs": { ":method": "GET" }, "outboundTag": "direct"
+        })")
+                              .object();
+        auto rule = RuleObject::loadFromRule(json);
+        REQUIRE(rule.toRule() == json);
+
+        rule.outboundTag = "proxy";
+        auto expected = json;
+        expected["outboundTag"] = "proxy";
+        REQUIRE(rule.toRule() == expected);
+    }
+
+    SECTION("Sniffing")
+    {
+        const auto sniffing = GenerateSniffingObject(true, { "http", "tls", "quic" }, false, true);
+        REQUIRE(sniffing["routeOnly"].toBool());
+        REQUIRE(sniffing["destOverride"].toArray().contains("quic"));
+    }
+}

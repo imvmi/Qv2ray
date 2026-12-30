@@ -54,7 +54,7 @@ void NodeDispatcher::LoadFullConfig(const CONFIGROOT &root)
 
     for (const auto &item : root["routing"].toObject()["rules"].toArray())
     {
-        auto _ = CreateRule(RuleObject::fromJson(item.toObject()));
+        auto _ = CreateRule(RuleObject::loadFromRule(item.toObject()));
     }
 
     for (const auto &balancer : root["routing"].toObject()["balancers"].toArray())
@@ -66,7 +66,8 @@ void NodeDispatcher::LoadFullConfig(const CONFIGROOT &root)
             selector << item.toString();
         }
         QString strategyType = balancer.toObject()["strategy"].toObject()["type"].toString("random");
-        const auto meta = make_balancer_outbound(selector, strategyType, balancer.toObject()["tag"].toString());
+        auto meta = make_balancer_outbound(selector, strategyType, balancer.toObject()["tag"].toString());
+        meta.originalBalancer = balancer.toObject();
         auto _ = CreateOutbound(meta);
     }
 

@@ -20,18 +20,17 @@ namespace Qv2ray::core::connection::generation
 
     namespace inbounds
     {
-        INBOUNDSETTING GenerateDokodemoIN(const QString &address, int port, const QString &network, int timeout = 0, bool followRedirect = false);
-        INBOUNDSETTING GenerateHTTPIN(bool auth, const QList<AccountObject> &accounts, int timeout = 300, bool allowTransparent = true);
+        INBOUNDSETTING GenerateDokodemoIN(const QString &address, int port, const QString &network, bool followRedirect = false);
+        INBOUNDSETTING GenerateHTTPIN(bool auth, const QList<AccountObject> &accounts, bool allowTransparent = true);
         INBOUNDSETTING GenerateSocksIN(const QString &auth, const QList<AccountObject> &_accounts, bool udp = false, const QString &ip = "127.0.0.1");
         INBOUNDS GenerateDefaultInbounds();
-        QJsonObject GenerateSniffingObject(bool enabled, QList<QString> destOverride, bool metadataOnly = false);
-        INBOUND GenerateInboundEntry(const QString &tag,               //
-                                     const QString &protocol,          //
-                                     const QString &listen,            //
-                                     int port,                         //
-                                     const INBOUNDSETTING &settings,   //
-                                     const QJsonObject &sniffing = {}, //
-                                     const QJsonObject &allocate = {});
+        QJsonObject GenerateSniffingObject(bool enabled, QList<QString> destOverride, bool metadataOnly = false, bool routeOnly = false);
+        INBOUND GenerateInboundEntry(const QString &tag,             //
+                                     const QString &protocol,        //
+                                     const QString &listen,          //
+                                     int port,                       //
+                                     const INBOUNDSETTING &settings, //
+                                     const QJsonObject &sniffing = {});
     } // namespace inbounds
 
     namespace outbounds

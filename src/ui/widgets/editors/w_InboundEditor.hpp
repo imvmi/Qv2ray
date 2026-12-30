@@ -28,12 +28,6 @@ class InboundEditor
 
     void on_inboundTagTxt_textEdited(const QString &arg1);
 
-    void on_strategyCombo_currentIndexChanged(int arg1);
-
-    void on_refreshNumberBox_valueChanged(int arg1);
-
-    void on_concurrencyNumberBox_valueChanged(int arg1);
-
     void on_inboundHostTxt_textEdited(const QString &arg1);
 
     void on_inboundPortTxt_textEdited(const QString &arg1);
@@ -48,7 +42,9 @@ class InboundEditor
 
     void on_sniffMetaDataOnlyCB_clicked(bool checked);
 
-    void on_sniffFakeDNSOtherCB_stateChanged(int arg1);
+    void on_sniffRouteOnlyCB_clicked(bool checked);
+
+    void on_sniffQUICCB_stateChanged(int arg1);
 
     void on_sniffFakeDNSCB_stateChanged(int arg1);
 
@@ -61,7 +57,6 @@ class InboundEditor
     //
     bool isLoading;
     QJsonObject sniffingSettings;
-    QJsonObject allocateSettings;
     QString inboundProtocol;
     QMap<QString, QvPluginEditor *> pluginWidgets;
 };

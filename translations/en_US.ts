@@ -355,22 +355,9 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Resolved IP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>The current system&apos;s IP address is used to notify the server of the client&apos;s location when querying DNS. 
 
 It cannot be a private address.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>(V2Ray 4.13+) The query traffic sent by this DNS, except for localhost and DOHL modes, will carry this identifier, which can be matched with inboundTag in the route.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Port for DNS server. Normally it&apos;s 53.
-This entry is ignored by V2Ray core when using DoH servers.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -399,6 +386,57 @@ This entry is ignored by V2Ray core when using DoH servers.</source>
     </message>
     <message>
         <source>Fake DNS Pool Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The query traffic sent by this DNS, except for localhost and the &quot;+local&quot; modes, will carry this identifier, which can be matched with inboundTag in the route.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Port for DNS server. Normally it&apos;s 53.
+This entry is ignored when the address contains &quot;://&quot;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only use this server for the domains in its list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip Fallback</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resolved IP or Domain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disable Fallback If Match</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Do not ask the other servers when the domain matches the domain list of a server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parallel Query</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ask all servers at the same time instead of one after another.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use System Hosts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also use the hosts file of the system.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An IP address, &quot;localhost&quot;, &quot;fakedns&quot;, or a URL which starts with one of these:
+tcp://, https://, h2c://
+tcp+local://, https+local://, h2c+local://, quic+local://</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -627,22 +665,6 @@ This entry is ignored by V2Ray core when using DoH servers.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Allocation Settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Strategy</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Refresh</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Concurrency</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Sniffing Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -679,11 +701,15 @@ This entry is ignored by V2Ray core when using DoH servers.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>FakeDNS-Others</source>
+        <source>Destination Override</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Destination Override</source>
+        <source>Use the sniffed domain only for routing, and still send the original address to the server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route Only</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1229,6 +1255,26 @@ This entry is ignored by V2Ray core when using DoH servers.</source>
     </message>
     <message>
         <source>Please use the JsonEditor or reload the plugin.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The maximum number of TCP connections in a Mux connection. -1 disables Mux for TCP, as required by XTLS Vision.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>XUDP Concurrency</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The maximum number of UDP connections in a Mux connection. 0 shares the connections with TCP, -1 disables Mux for UDP.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>UDP Port 443 (QUIC)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What Mux does with QUIC: reject it so that browsers use TCP, allow it, or skip Mux.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1790,39 +1836,11 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>V2Ray API Subsystem</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>V2Ray API Port</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Outbound Statistics (V2Ray Core v4.26+)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Enabling V2Ray Integration will allow the kernel benefit from the V2Ray routing engine.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>V2Ray Integration</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Only V2Ray Core v4.21+ is supported.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Restore Default Kernel Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Resets everything on this page. Nothing is saved until you click OK.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Use V2Ray DNS for Direct Connection</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1834,14 +1852,6 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>V2Ray path configuration check passed.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Current version of V2Ray is: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>You may be about to set V2Ray core incorrectly to V2Ray Control executable, which is absolutely not correct.<byte value="xd"/>
 The filename of V2Ray core is usually &apos;v2ray&apos; or &apos;v2ray.exe&apos;. Make sure to choose it wisely.<byte value="xd"/>
 If you insist to proceed, we&apos;re not providing with any support.</source>
@@ -1849,10 +1859,6 @@ If you insist to proceed, we&apos;re not providing with any support.</source>
     </message>
     <message>
         <source>Force Direct for All Connections</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>&apos;V2Ray Core&apos; Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1932,10 +1938,6 @@ If you insist to proceed, we&apos;re not providing with any support.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This does not seem like an output from V2Ray Core.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Output:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1991,16 +1993,64 @@ Qv2ray will give a more accurate latency value if Enabled, but makes it easy to 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>FakeDNS+Others</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Click Close Button to Exit</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Exit instead of minimizing to tray when the close button clicked.
 This option may be useful for some desktop environments without tray support.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray API Subsystem</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray API Port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outbound Statistics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enabling Xray Integration will allow the kernel benefit from the Xray routing engine.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray Integration</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>QUIC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the sniffed domain only for routing, and still send the original address to the server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route Only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use Xray DNS for Direct Connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This does not seem like an output from Xray Core.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&apos;Xray Core&apos; Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray path configuration check passed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Current version of Xray is: </source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2390,6 +2440,22 @@ This option may be useful for some desktop environments without tray support.</s
         <source>missing uuid</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Hysteria2 link should start with hysteria2:// or hy2://</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>unsupported obfuscation: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>missing password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trojan link should start with trojan://</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Qv2ray::Qv2rayWidgetApplication</name>
@@ -2538,7 +2604,7 @@ This option may be useful for some desktop environments without tray support.</s
 <context>
     <name>Qv2ray::core::kernel::APIWorker</name>
     <message>
-        <source>Failed to get statistics data, please check if V2Ray is running properly</source>
+        <source>Failed to get statistics data, please check if Xray is running properly</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2557,21 +2623,9 @@ This option may be useful for some desktop environments without tray support.</s
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>V2Ray core executable not found.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>V2Ray core file cannot be opened, please ensure there&apos;s a file instead of a folder.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>V2Ray core is incompatible with your platform.<byte value="xd"/>
+        <source>Xray core is incompatible with your platform.<byte value="xd"/>
 Expected core ABI is %1, but got actual %2.<byte value="xd"/>
 Maybe you have downloaded the wrong core?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>V2Ray assets path is not valid.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2583,19 +2637,7 @@ Maybe you have downloaded the wrong core?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>V2Ray core failed with an exit code: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>V2Ray core returns empty string.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Configuration Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Invalid V2Ray Instance Status.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2603,7 +2645,31 @@ Maybe you have downloaded the wrong core?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>V2Ray kernel failed to start: </source>
+        <source>Xray core executable not found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray core file cannot be opened, please ensure there&apos;s a file instead of a folder.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray assets path is not valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray core failed with an exit code: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray core returns empty string.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Invalid Xray Instance Status.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray kernel failed to start: </source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2895,18 +2961,6 @@ Maybe you have downloaded the wrong core?</source>
         <source>Export Scheme...</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>Matcher</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Original</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Minimal Perfect Hash Matcher</source>
-        <translation>Minimal Perfect Hash Matcher</translation>
-    </message>
 </context>
 <context>
     <name>RouteSettingsMatrixWidget</name>
@@ -3059,6 +3113,10 @@ Maybe you have downloaded the wrong core?</source>
     </message>
     <message>
         <source>80, 443, 8000-8080</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source Port</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3277,6 +3335,26 @@ Maybe you have downloaded the wrong core?</source>
     </message>
     <message>
         <source>TCP Keepalive Interval</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave empty if the server does not use it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Obfuscation Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Port Hopping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The hysteria transport requires TLS.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3505,10 +3583,6 @@ Maybe you have downloaded the wrong core?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Timeout</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Follow Redirect</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3525,14 +3599,6 @@ Maybe you have downloaded the wrong core?</source>
     </message>
     <message>
         <source>Allow Transparent</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Timeout</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3749,10 +3815,6 @@ Maybe you have downloaded the wrong core?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Alter ID</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Security</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3869,6 +3931,32 @@ Maybe you have downloaded the wrong core?</source>
     </message>
     <message>
         <source>One SHA-256 per line. eg: 50c393f158c3de2db92fa9661bfb00eda5b67c3a777c88524ed3417509631625 6e6ed938298daf79a0173ebca30521a72ab07a9f535bfd6b178e0fc39dff2f4d b635d5701f7b12310fa94fae8040d3fc816a4dc2f0682a14ed4103aae39c0bd6 </source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>hysteriaOutEditor</name>
+    <message>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The password and the obfuscation are in the Stream Settings, on the page of the hysteria transport.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>trojanOutEditor</name>
+    <message>
+        <source>Form</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Xray requires TLS or REALITY for Trojan, unless the server is in a private network.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

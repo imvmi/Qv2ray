@@ -34,6 +34,16 @@ namespace Qv2ray::core::connection::serialization
         CONFIGROOT Deserialize(const QString &vless, QString *alias, QString *errMessage);
     } // namespace vless
 
+    namespace trojan
+    {
+        CONFIGROOT Deserialize(const QString &trojan, QString *alias, QString *errMessage);
+    } // namespace trojan
+
+    namespace hysteria2
+    {
+        CONFIGROOT Deserialize(const QString &hysteria2, QString *alias, QString *errMessage);
+    } // namespace hysteria2
+
     namespace ss
     {
         CONFIGROOT Deserialize(const QString &ss, QString *alias, QString *errMessage);

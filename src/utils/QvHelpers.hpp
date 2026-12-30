@@ -83,13 +83,9 @@ namespace Qv2ray::common
 
         inline bool IsValidDNSServer(const QString &addr)
         {
-            return IsIPv4Address(addr)                  //
-                   || IsIPv6Address(addr)               //
-                   || addr.startsWith("https://")       //
-                   || addr.startsWith("https+local://") //
-                   || addr.startsWith("quic+local://")  //
-                   || addr == "localhost"               //
-                   || addr == "fakedns";
+            // The other ones are silently treated as the domain of an UDP server by Xray.
+            const static QRegularExpression url("^((tcp|https|h2c)(\\+local)?|quic\\+local)://.", QRegularExpression::CaseInsensitiveOption);
+            return IsIPv4Address(addr) || IsIPv6Address(addr) || addr == "localhost" || addr == "fakedns" || url.match(addr).hasMatch();
         }
     } // namespace validation
 

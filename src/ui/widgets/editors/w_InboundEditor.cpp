@@ -30,7 +30,6 @@ InboundEditor::InboundEditor(INBOUND source, QWidget *parent) : QDialog(parent),
     transportFrame->layout()->addWidget(streamSettingsWidget);
     this->current = source;
     inboundProtocol = current["protocol"].toString("http");
-    allocateSettings = current["allocate"].toObject();
     sniffingSettings = current["sniffing"].toObject();
 
     isLoading = true;
@@ -77,6 +76,9 @@ QvMessageBusSlotImpl(InboundEditor)
 
 INBOUND InboundEditor::OpenEditor()
 {
+    // The constructor has already shown a warning. Accepting the dialog would replace the inbound with another protocol.
+    if (!pluginWidgets.value(original["protocol"].toString("http")))
+        return original;
     int resultCode = this->exec();
     return resultCode == QDialog::Accepted ? getResult() : original;
 }
@@ -98,7 +100,8 @@ INBOUND InboundEditor::getResult()
     }
     newRoot["protocol"] = inboundProtocol;
     newRoot["sniffing"] = sniffingSettings;
-    newRoot["allocate"] = allocateSettings;
+    // Not supported by Xray.
+    newRoot.remove("allocate");
     return newRoot;
 }
 
@@ -112,20 +115,14 @@ void InboundEditor::loadUI()
         inboundPortTxt->setText(current["port"].toVariant().toString());
     }
     {
-        const auto allocationStrategy = allocateSettings["strategy"].toString();
-        allocateSettings["strategy"] = allocationStrategy.isEmpty() ? "always" : allocationStrategy;
-        strategyCombo->setCurrentText(allocationStrategy);
-        refreshNumberBox->setValue(allocateSettings["refresh"].toInt());
-        concurrencyNumberBox->setValue(allocateSettings["concurrency"].toInt());
-    }
-    {
-        sniffingGroupBox->setChecked(sniffingSettings["enabled"].toBool());
-        sniffMetaDataOnlyCB->setChecked(sniffingSettings["metadataOnly"].toBool());
-        const auto data = sniffingSettings["destOverride"].toArray();
+        sniffingGroupBox->setChecked(sniffingSettings.value("enabled").toBool());
+        sniffMetaDataOnlyCB->setChecked(sniffingSettings.value("metadataOnly").toBool());
+        const auto data = sniffingSettings.value("destOverride").toArray();
         sniffHTTPCB->setChecked(data.contains("http"));
         sniffTLSCB->setChecked(data.contains("tls"));
-        sniffFakeDNSCB->setChecked(data.contains("fakedns"));
-        sniffFakeDNSOtherCB->setChecked(data.contains("fakedns+others"));
+        sniffFakeDNSCB->setChecked(data.contains("fakedns") || data.contains("fakedns+others"));
+        sniffQUICCB->setChecked(data.contains("quic"));
+        sniffRouteOnlyCB->setChecked(sniffingSettings.value("routeOnly").toBool());
     }
     bool processed = false;
     const auto settings = current["settings"].toObject();
@@ -167,24 +164,6 @@ void InboundEditor::on_inboundTagTxt_textEdited(const QString &arg1)
     CHECKLOADING
     current["tag"] = arg1;
 }
-void InboundEditor::on_strategyCombo_currentIndexChanged(int arg1)
-{
-    CHECKLOADING
-    allocateSettings["strategy"] = strategyCombo->itemText(arg1).toLower();
-}
-
-void InboundEditor::on_refreshNumberBox_valueChanged(int arg1)
-{
-    CHECKLOADING
-    allocateSettings["refresh"] = arg1;
-}
-
-void InboundEditor::on_concurrencyNumberBox_valueChanged(int arg1)
-{
-    CHECKLOADING
-    allocateSettings["concurrency"] = arg1;
-}
-
 void InboundEditor::on_inboundHostTxt_textEdited(const QString &arg1)
 {
     CHECKLOADING
@@ -203,6 +182,12 @@ void InboundEditor::on_sniffingGroupBox_clicked(bool checked)
     sniffingSettings["enabled"] = checked;
 }
 
+void InboundEditor::on_sniffRouteOnlyCB_clicked(bool checked)
+{
+    CHECKLOADING
+    sniffingSettings["routeOnly"] = checked;
+}
+
 void InboundEditor::on_sniffMetaDataOnlyCB_clicked(bool checked)
 {
     CHECKLOADING
@@ -215,7 +200,7 @@ void InboundEditor::on_sniffMetaDataOnlyCB_clicked(bool checked)
         const auto hasHTTP = sniffHTTPCB->isChecked();                                                                                               \
         const auto hasTLS = sniffTLSCB->isChecked();                                                                                                 \
         const auto hasFakeDNS = sniffFakeDNSCB->isChecked();                                                                                         \
-        const auto hasFakeDNSOthers = sniffFakeDNSOtherCB->isChecked();                                                                              \
+        const auto hasQUIC = sniffQUICCB->isChecked();                                                                                               \
         QStringList list;                                                                                                                            \
         if (hasHTTP)                                                                                                                                 \
             list << "http";                                                                                                                          \
@@ -223,8 +208,8 @@ void InboundEditor::on_sniffMetaDataOnlyCB_clicked(bool checked)
             list << "tls";                                                                                                                           \
         if (hasFakeDNS)                                                                                                                              \
             list << "fakedns";                                                                                                                       \
-        if (hasFakeDNSOthers)                                                                                                                        \
-            list << "fakedns+others";                                                                                                                \
+        if (hasQUIC)                                                                                                                                 \
+            list << "quic";                                                                                                                          \
         sniffingSettings["destOverride"] = QJsonArray::fromStringList(list);                                                                         \
     } while (0)
 
@@ -239,7 +224,7 @@ void InboundEditor::on_sniffTLSCB_stateChanged(int)
     CHECKLOADING
     SET_SNIFF_DEST_OVERRIDE;
 }
-void InboundEditor::on_sniffFakeDNSOtherCB_stateChanged(int)
+void InboundEditor::on_sniffQUICCB_stateChanged(int)
 {
     CHECKLOADING
     SET_SNIFF_DEST_OVERRIDE;

@@ -19,14 +19,13 @@ namespace Qv2ray::base::config
         };
 
         QString domainStrategy;
-        QString domainMatcher = "mph";
         QvRouteConfig_Impl domains;
         QvRouteConfig_Impl ips;
         QvConfig_Route(){};
         QvConfig_Route(const QvRouteConfig_Impl &_domains, const QvRouteConfig_Impl &_ips, const QString &ds)
             : domainStrategy(ds), domains(_domains), ips(_ips){};
-        JSONSTRUCT_COMPARE(QvConfig_Route, domainStrategy, domainMatcher, domains, ips)
-        JSONSTRUCT_REGISTER(QvConfig_Route, A(domainStrategy, domainMatcher, domains, ips))
+        JSONSTRUCT_COMPARE(QvConfig_Route, domainStrategy, domains, ips)
+        JSONSTRUCT_REGISTER(QvConfig_Route, A(domainStrategy, domains, ips))
     };
 
     using QvConfig_DNS = objects::DNSObject;
@@ -80,9 +79,10 @@ namespace Qv2ray::base::config
         bool sniffing = false;
         QList<QString> destOverride = { "http", "tls" };
         objects::AccountObject account;
-        bool metadataOnly = true;
+        bool metadataOnly = false;
+        bool routeOnly = false;
         Qv2rayConfig_ProtocolInboundBase(){};
-        JSONSTRUCT_REGISTER(Qv2rayConfig_ProtocolInboundBase, F(port, useAuth, sniffing, destOverride, account, metadataOnly))
+        JSONSTRUCT_REGISTER(Qv2rayConfig_ProtocolInboundBase, F(port, useAuth, sniffing, destOverride, account, metadataOnly, routeOnly))
     };
 
     struct QvConfig_SocksInbound : Qv2rayConfig_ProtocolInboundBase
@@ -93,7 +93,7 @@ namespace Qv2ray::base::config
         {
             port = 1089;
         }
-        JSONSTRUCT_COMPARE(QvConfig_SocksInbound, enableUDP, localIP, port, useAuth, sniffing, destOverride, metadataOnly)
+        JSONSTRUCT_COMPARE(QvConfig_SocksInbound, enableUDP, localIP, port, useAuth, sniffing, destOverride, metadataOnly, routeOnly)
         JSONSTRUCT_REGISTER(QvConfig_SocksInbound, B(Qv2rayConfig_ProtocolInboundBase), F(enableUDP, localIP))
     };
 
@@ -103,7 +103,7 @@ namespace Qv2ray::base::config
         {
             port = 8889;
         }
-        JSONSTRUCT_COMPARE(QvConfig_HttpInbound, port, useAuth, sniffing, destOverride, metadataOnly)
+        JSONSTRUCT_COMPARE(QvConfig_HttpInbound, port, useAuth, sniffing, destOverride, metadataOnly, routeOnly)
         JSONSTRUCT_REGISTER(QvConfig_HttpInbound, B(Qv2rayConfig_ProtocolInboundBase))
     };
 
@@ -119,7 +119,8 @@ namespace Qv2ray::base::config
             port = 12345;
             sniffing = true;
         }
-        JSONSTRUCT_COMPARE(QvConfig_TProxy, tProxyIP, tProxyV6IP, hasTCP, hasUDP, mode, port, useAuth, sniffing, destOverride, metadataOnly)
+        JSONSTRUCT_COMPARE(QvConfig_TProxy, tProxyIP, tProxyV6IP, hasTCP, hasUDP, mode, port, useAuth, sniffing, destOverride, metadataOnly,
+                           routeOnly)
         JSONSTRUCT_REGISTER(QvConfig_TProxy, B(Qv2rayConfig_ProtocolInboundBase), F(tProxyIP, tProxyV6IP, hasTCP, hasUDP, mode))
     };
 

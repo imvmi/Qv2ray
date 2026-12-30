@@ -116,15 +116,15 @@ PreferencesWindow::PreferencesWindow(QWidget *parent) : QvDialog("PreferenceWind
         //
         httpSniffingCB->setChecked(httpSettings.sniffing);
         httpSniffingMetadataOnly->setEnabled(has_http && httpSettings.sniffing);
+        httpSniffingRouteOnlyCB->setEnabled(has_http && httpSettings.sniffing);
         httpOverrideHTTPCB->setEnabled(has_http && httpSettings.sniffing);
         httpOverrideTLSCB->setEnabled(has_http && httpSettings.sniffing);
         httpOverrideFakeDNSCB->setEnabled(has_http && httpSettings.sniffing);
-        httpOverrideFakeDNSOthersCB->setEnabled(has_http && httpSettings.sniffing);
         httpOverrideHTTPCB->setChecked(httpSettings.destOverride.contains("http"));
         httpOverrideTLSCB->setChecked(httpSettings.destOverride.contains("tls"));
-        httpOverrideFakeDNSCB->setChecked(httpSettings.destOverride.contains("fakedns"));
-        httpOverrideFakeDNSOthersCB->setChecked(httpSettings.destOverride.contains("fakedns+others"));
+        httpOverrideFakeDNSCB->setChecked(httpSettings.destOverride.contains("fakedns") || httpSettings.destOverride.contains("fakedns+others"));
         httpSniffingMetadataOnly->setChecked(httpSettings.metadataOnly);
+        httpSniffingRouteOnlyCB->setChecked(httpSettings.routeOnly);
     }
     {
         const auto &socksSettings = CurrentConfig.inboundConfig.socksSettings;
@@ -144,15 +144,17 @@ PreferencesWindow::PreferencesWindow(QWidget *parent) : QvDialog("PreferenceWind
         //
         socksSniffingCB->setChecked(socksSettings.sniffing);
         socksSniffingMetadataOnly->setEnabled(has_socks && socksSettings.sniffing);
+        socksSniffingRouteOnlyCB->setEnabled(has_socks && socksSettings.sniffing);
         socksOverrideHTTPCB->setEnabled(has_socks && socksSettings.sniffing);
         socksOverrideTLSCB->setEnabled(has_socks && socksSettings.sniffing);
         socksOverrideFakeDNSCB->setEnabled(has_socks && socksSettings.sniffing);
-        socksOverrideFakeDNSOthersCB->setEnabled(has_socks && socksSettings.sniffing);
+        socksOverrideQUICCB->setEnabled(has_socks && socksSettings.sniffing);
         socksOverrideHTTPCB->setChecked(socksSettings.destOverride.contains("http"));
         socksOverrideTLSCB->setChecked(socksSettings.destOverride.contains("tls"));
-        socksOverrideFakeDNSCB->setChecked(socksSettings.destOverride.contains("fakedns"));
-        socksOverrideFakeDNSOthersCB->setChecked(socksSettings.destOverride.contains("fakedns+others"));
+        socksOverrideFakeDNSCB->setChecked(socksSettings.destOverride.contains("fakedns") || socksSettings.destOverride.contains("fakedns+others"));
+        socksOverrideQUICCB->setChecked(socksSettings.destOverride.contains("quic"));
         socksSniffingMetadataOnly->setChecked(socksSettings.metadataOnly);
+        socksSniffingRouteOnlyCB->setChecked(socksSettings.routeOnly);
     }
     {
         const auto &tProxySettings = CurrentConfig.inboundConfig.tProxySettings;
@@ -166,15 +168,18 @@ PreferencesWindow::PreferencesWindow(QWidget *parent) : QvDialog("PreferenceWind
         //
         tproxySniffingCB->setChecked(tProxySettings.sniffing);
         tproxySniffingMetadataOnlyCB->setEnabled(has_tproxy && tProxySettings.sniffing);
+        tproxySniffingRouteOnlyCB->setEnabled(has_tproxy && tProxySettings.sniffing);
         tproxyOverrideHTTPCB->setEnabled(has_tproxy && tProxySettings.sniffing);
         tproxyOverrideTLSCB->setEnabled(has_tproxy && tProxySettings.sniffing);
         tproxyOverrideFakeDNSCB->setEnabled(has_tproxy && tProxySettings.sniffing);
-        tproxyOverrideFakeDNSOthersCB->setEnabled(has_tproxy && tProxySettings.sniffing);
+        tproxyOverrideQUICCB->setEnabled(has_tproxy && tProxySettings.sniffing);
         tproxyOverrideHTTPCB->setChecked(tProxySettings.destOverride.contains("http"));
         tproxyOverrideTLSCB->setChecked(tProxySettings.destOverride.contains("tls"));
-        tproxyOverrideFakeDNSCB->setChecked(tProxySettings.destOverride.contains("fakedns"));
-        tproxyOverrideFakeDNSOthersCB->setChecked(tProxySettings.destOverride.contains("fakedns+others"));
+        tproxyOverrideFakeDNSCB->setChecked(tProxySettings.destOverride.contains("fakedns") ||
+                                            tProxySettings.destOverride.contains("fakedns+others"));
+        tproxyOverrideQUICCB->setChecked(tProxySettings.destOverride.contains("quic"));
         tproxySniffingMetadataOnlyCB->setChecked(tProxySettings.metadataOnly);
+        tproxySniffingRouteOnlyCB->setChecked(tProxySettings.routeOnly);
 
         tproxyMode->setCurrentText(tProxySettings.mode);
     }
@@ -777,16 +782,16 @@ void PreferencesWindow::on_checkVCoreSettings_clicked()
 #if QV2RAY_FEATURE(kernel_check_output)
     else if (!msg->toLower().contains("v2ray") && !msg->toLower().contains("xray"))
     {
-        const auto content = tr("This does not seem like an output from V2Ray Core.") + NEWLINE +                         //
+        const auto content = tr("This does not seem like an output from Xray Core.") + NEWLINE +                          //
                              tr("If you are looking for plugins settings, you should go to plugin settings.") + NEWLINE + //
                              tr("Output:") + NEWLINE +                                                                    //
                              NEWLINE + *msg;
-        QvMessageBoxWarn(this, tr("'V2Ray Core' Settings"), content);
+        QvMessageBoxWarn(this, tr("'Xray Core' Settings"), content);
     }
 #endif
     else
     {
-        const auto content = tr("V2Ray path configuration check passed.") + NEWLINE + NEWLINE + tr("Current version of V2Ray is: ") + NEWLINE + *msg;
+        const auto content = tr("Xray path configuration check passed.") + NEWLINE + NEWLINE + tr("Current version of Xray is: ") + NEWLINE + *msg;
         QvMessageBoxInfo(this, tr("Xray Core Settings"), content);
     }
 }
@@ -828,10 +833,11 @@ void PreferencesWindow::on_httpGroupBox_clicked(bool checked)
     CurrentConfig.inboundConfig.useHTTP = checked;
     httpAuthUsernameTxt->setEnabled(checked && CurrentConfig.inboundConfig.httpSettings.useAuth);
     httpAuthPasswordTxt->setEnabled(checked && CurrentConfig.inboundConfig.httpSettings.useAuth);
+    httpSniffingMetadataOnly->setEnabled(checked && CurrentConfig.inboundConfig.httpSettings.sniffing);
+    httpSniffingRouteOnlyCB->setEnabled(checked && CurrentConfig.inboundConfig.httpSettings.sniffing);
     httpOverrideHTTPCB->setEnabled(checked && CurrentConfig.inboundConfig.httpSettings.sniffing);
     httpOverrideTLSCB->setEnabled(checked && CurrentConfig.inboundConfig.httpSettings.sniffing);
     httpOverrideFakeDNSCB->setEnabled(checked && CurrentConfig.inboundConfig.httpSettings.sniffing);
-    httpOverrideFakeDNSOthersCB->setEnabled(checked && CurrentConfig.inboundConfig.httpSettings.sniffing);
 }
 
 void PreferencesWindow::on_socksGroupBox_clicked(bool checked)
@@ -842,10 +848,12 @@ void PreferencesWindow::on_socksGroupBox_clicked(bool checked)
     socksUDPIP->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.enableUDP);
     socksAuthUsernameTxt->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.useAuth);
     socksAuthPasswordTxt->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.useAuth);
+    socksSniffingMetadataOnly->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.sniffing);
+    socksSniffingRouteOnlyCB->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.sniffing);
     socksOverrideHTTPCB->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.sniffing);
     socksOverrideTLSCB->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.sniffing);
     socksOverrideFakeDNSCB->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.sniffing);
-    socksOverrideFakeDNSOthersCB->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.sniffing);
+    socksOverrideQUICCB->setEnabled(checked && CurrentConfig.inboundConfig.socksSettings.sniffing);
 }
 
 void PreferencesWindow::on_fpGroupBox_clicked(bool checked)
@@ -911,7 +919,7 @@ void PreferencesWindow::on_qvProxyPortCB_valueChanged(int arg1)
     CurrentConfig.networkConfig.port = arg1;
 }
 
-void PreferencesWindow::on_setTestlatencyCB_stateChanged(int arg1)
+void PreferencesWindow::on_setTestLatencyCB_stateChanged(int arg1)
 {
     LOADINGCHECK
     if (arg1 == Qt::Checked)
@@ -921,7 +929,7 @@ void PreferencesWindow::on_setTestlatencyCB_stateChanged(int arg1)
     CurrentConfig.advancedConfig.testLatencyPeriodically = arg1 == Qt::Checked;
 }
 
-void PreferencesWindow::on_setTestlatencyOnConnectedCB_stateChanged(int arg1)
+void PreferencesWindow::on_setTestLatencyOnConnectedCB_stateChanged(int arg1)
 {
     LOADINGCHECK
     if (arg1 == Qt::Checked)
@@ -942,10 +950,12 @@ void PreferencesWindow::on_tproxyGroupBox_toggled(bool arg1)
     LOADINGCHECK
     NEEDRESTART
     CurrentConfig.inboundConfig.useTPROXY = arg1;
+    tproxySniffingMetadataOnlyCB->setEnabled(arg1 && CurrentConfig.inboundConfig.tProxySettings.sniffing);
+    tproxySniffingRouteOnlyCB->setEnabled(arg1 && CurrentConfig.inboundConfig.tProxySettings.sniffing);
     tproxyOverrideHTTPCB->setEnabled(arg1 && CurrentConfig.inboundConfig.tProxySettings.sniffing);
     tproxyOverrideTLSCB->setEnabled(arg1 && CurrentConfig.inboundConfig.tProxySettings.sniffing);
     tproxyOverrideFakeDNSCB->setEnabled(arg1 && CurrentConfig.inboundConfig.tProxySettings.sniffing);
-    tproxyOverrideFakeDNSOthersCB->setEnabled(arg1 && CurrentConfig.inboundConfig.tProxySettings.sniffing);
+    tproxyOverrideQUICCB->setEnabled(arg1 && CurrentConfig.inboundConfig.tProxySettings.sniffing);
 }
 
 void PreferencesWindow::on_tProxyPort_valueChanged(int arg1)
@@ -975,10 +985,11 @@ void PreferencesWindow::on_tproxySniffingCB_stateChanged(int arg1)
     NEEDRESTART
     CurrentConfig.inboundConfig.tProxySettings.sniffing = arg1 == Qt::Checked;
     tproxySniffingMetadataOnlyCB->setEnabled(arg1 == Qt::Checked);
+    tproxySniffingRouteOnlyCB->setEnabled(arg1 == Qt::Checked);
     tproxyOverrideHTTPCB->setEnabled(arg1 == Qt::Checked);
     tproxyOverrideTLSCB->setEnabled(arg1 == Qt::Checked);
     tproxyOverrideFakeDNSCB->setEnabled(arg1 == Qt::Checked);
-    tproxyOverrideFakeDNSOthersCB->setEnabled(arg1 == Qt::Checked);
+    tproxyOverrideQUICCB->setEnabled(arg1 == Qt::Checked);
 }
 
 void PreferencesWindow::on_tproxyOverrideHTTPCB_stateChanged(int arg1)
@@ -1085,10 +1096,10 @@ void PreferencesWindow::on_httpSniffingCB_stateChanged(int arg1)
     NEEDRESTART
     CurrentConfig.inboundConfig.httpSettings.sniffing = arg1 == Qt::Checked;
     httpSniffingMetadataOnly->setEnabled(arg1 == Qt::Checked);
+    httpSniffingRouteOnlyCB->setEnabled(arg1 == Qt::Checked);
     httpOverrideHTTPCB->setEnabled(arg1 == Qt::Checked);
     httpOverrideTLSCB->setEnabled(arg1 == Qt::Checked);
     httpOverrideFakeDNSCB->setEnabled(arg1 == Qt::Checked);
-    httpOverrideFakeDNSOthersCB->setEnabled(arg1 == Qt::Checked);
 }
 
 void PreferencesWindow::on_httpOverrideHTTPCB_stateChanged(int arg1)
@@ -1117,10 +1128,11 @@ void PreferencesWindow::on_socksSniffingCB_stateChanged(int arg1)
     NEEDRESTART
     CurrentConfig.inboundConfig.socksSettings.sniffing = arg1 == Qt::Checked;
     socksSniffingMetadataOnly->setEnabled(arg1 == Qt::Checked);
+    socksSniffingRouteOnlyCB->setEnabled(arg1 == Qt::Checked);
     socksOverrideHTTPCB->setEnabled(arg1 == Qt::Checked);
     socksOverrideTLSCB->setEnabled(arg1 == Qt::Checked);
     socksOverrideFakeDNSCB->setEnabled(arg1 == Qt::Checked);
-    socksOverrideFakeDNSOthersCB->setEnabled(arg1 == Qt::Checked);
+    socksOverrideQUICCB->setEnabled(arg1 == Qt::Checked);
 }
 
 void PreferencesWindow::on_socksOverrideHTTPCB_stateChanged(int arg1)
@@ -1292,11 +1304,25 @@ void PreferencesWindow::on_httpSniffingMetadataOnly_stateChanged(int arg1)
     CurrentConfig.inboundConfig.httpSettings.metadataOnly = arg1 == Qt::Checked;
 }
 
+void PreferencesWindow::on_httpSniffingRouteOnlyCB_stateChanged(int arg1)
+{
+    LOADINGCHECK
+    NEEDRESTART
+    CurrentConfig.inboundConfig.httpSettings.routeOnly = arg1 == Qt::Checked;
+}
+
 void PreferencesWindow::on_socksSniffingMetadataOnly_stateChanged(int arg1)
 {
     LOADINGCHECK
     NEEDRESTART
     CurrentConfig.inboundConfig.socksSettings.metadataOnly = arg1 == Qt::Checked;
+}
+
+void PreferencesWindow::on_socksSniffingRouteOnlyCB_stateChanged(int arg1)
+{
+    LOADINGCHECK
+    NEEDRESTART
+    CurrentConfig.inboundConfig.socksSettings.routeOnly = arg1 == Qt::Checked;
 }
 
 void PreferencesWindow::on_tproxySniffingMetadataOnlyCB_stateChanged(int arg1)
@@ -1306,56 +1332,62 @@ void PreferencesWindow::on_tproxySniffingMetadataOnlyCB_stateChanged(int arg1)
     CurrentConfig.inboundConfig.tProxySettings.metadataOnly = arg1 == Qt::Checked;
 }
 
+void PreferencesWindow::on_tproxySniffingRouteOnlyCB_stateChanged(int arg1)
+{
+    LOADINGCHECK
+    NEEDRESTART
+    CurrentConfig.inboundConfig.tProxySettings.routeOnly = arg1 == Qt::Checked;
+}
+
 void PreferencesWindow::on_socksOverrideFakeDNSCB_stateChanged(int arg1)
 {
+    LOADINGCHECK
     NEEDRESTART
-    if (arg1 != Qt::Checked)
-        CurrentConfig.inboundConfig.socksSettings.destOverride.removeAll("fakedns");
-    else if (!CurrentConfig.inboundConfig.socksSettings.destOverride.contains("fakedns"))
+    // Xray treats both of them equally.
+    CurrentConfig.inboundConfig.socksSettings.destOverride.removeAll("fakedns+others");
+    CurrentConfig.inboundConfig.socksSettings.destOverride.removeAll("fakedns");
+    if (arg1 == Qt::Checked)
         CurrentConfig.inboundConfig.socksSettings.destOverride.append("fakedns");
 }
 
-void PreferencesWindow::on_socksOverrideFakeDNSOthersCB_stateChanged(int arg1)
+void PreferencesWindow::on_socksOverrideQUICCB_stateChanged(int arg1)
 {
+    LOADINGCHECK
     NEEDRESTART
     if (arg1 != Qt::Checked)
-        CurrentConfig.inboundConfig.socksSettings.destOverride.removeAll("fakedns+others");
-    else if (!CurrentConfig.inboundConfig.socksSettings.destOverride.contains("fakedns+others"))
-        CurrentConfig.inboundConfig.socksSettings.destOverride.append("fakedns+others");
+        CurrentConfig.inboundConfig.socksSettings.destOverride.removeAll("quic");
+    else if (!CurrentConfig.inboundConfig.socksSettings.destOverride.contains("quic"))
+        CurrentConfig.inboundConfig.socksSettings.destOverride.append("quic");
 }
 
 void PreferencesWindow::on_httpOverrideFakeDNSCB_stateChanged(int arg1)
 {
+    LOADINGCHECK
     NEEDRESTART
-    if (arg1 != Qt::Checked)
-        CurrentConfig.inboundConfig.httpSettings.destOverride.removeAll("fakedns");
-    else if (!CurrentConfig.inboundConfig.httpSettings.destOverride.contains("fakedns"))
+    // Xray treats both of them equally.
+    CurrentConfig.inboundConfig.httpSettings.destOverride.removeAll("fakedns+others");
+    CurrentConfig.inboundConfig.httpSettings.destOverride.removeAll("fakedns");
+    if (arg1 == Qt::Checked)
         CurrentConfig.inboundConfig.httpSettings.destOverride.append("fakedns");
-}
-
-void PreferencesWindow::on_httpOverrideFakeDNSOthersCB_stateChanged(int arg1)
-{
-    NEEDRESTART
-    if (arg1 != Qt::Checked)
-        CurrentConfig.inboundConfig.httpSettings.destOverride.removeAll("fakedns+others");
-    else if (!CurrentConfig.inboundConfig.httpSettings.destOverride.contains("fakedns+others"))
-        CurrentConfig.inboundConfig.httpSettings.destOverride.append("fakedns+others");
 }
 
 void PreferencesWindow::on_tproxyOverrideFakeDNSCB_stateChanged(int arg1)
 {
+    LOADINGCHECK
     NEEDRESTART
-    if (arg1 != Qt::Checked)
-        CurrentConfig.inboundConfig.tProxySettings.destOverride.removeAll("fakedns");
-    else if (!CurrentConfig.inboundConfig.tProxySettings.destOverride.contains("fakedns"))
+    // Xray treats both of them equally.
+    CurrentConfig.inboundConfig.tProxySettings.destOverride.removeAll("fakedns+others");
+    CurrentConfig.inboundConfig.tProxySettings.destOverride.removeAll("fakedns");
+    if (arg1 == Qt::Checked)
         CurrentConfig.inboundConfig.tProxySettings.destOverride.append("fakedns");
 }
 
-void PreferencesWindow::on_tproxyOverrideFakeDNSOthersCB_stateChanged(int arg1)
+void PreferencesWindow::on_tproxyOverrideQUICCB_stateChanged(int arg1)
 {
+    LOADINGCHECK
     NEEDRESTART
     if (arg1 != Qt::Checked)
-        CurrentConfig.inboundConfig.tProxySettings.destOverride.removeAll("fakedns+others");
-    else if (!CurrentConfig.inboundConfig.tProxySettings.destOverride.contains("fakedns+others"))
-        CurrentConfig.inboundConfig.tProxySettings.destOverride.append("fakedns+others");
+        CurrentConfig.inboundConfig.tProxySettings.destOverride.removeAll("quic");
+    else if (!CurrentConfig.inboundConfig.tProxySettings.destOverride.contains("quic"))
+        CurrentConfig.inboundConfig.tProxySettings.destOverride.append("quic");
 }

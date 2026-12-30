@@ -24,6 +24,8 @@ class QvNodeRuleWidget
     void on_routeProtocolHTTPCB_stateChanged(int arg1);
     void on_routeProtocolTLSCB_stateChanged(int arg1);
     void on_routeProtocolBTCB_stateChanged(int arg1);
+    void on_routeProtocolQUICCB_stateChanged(int arg1);
+    void on_routeSourcePortTxt_textEdited(const QString &arg1);
     void on_hostList_textChanged();
     void on_ipList_textChanged();
     void on_routePortTxt_textEdited(const QString &arg1);
@@ -52,13 +54,15 @@ class QvNodeRuleWidget
 
     inline void SetProtocolProperty()
     {
-        QStringList protocols;
-        if (routeProtocolTLSCB->isChecked())
-            protocols.push_back("tls");
-        if (routeProtocolHTTPCB->isChecked())
-            protocols.push_back("http");
-        if (routeProtocolBTCB->isChecked())
-            protocols.push_back("bittorrent");
-        ruleptr->protocol = protocols;
+        // Keep the protocols which are not in the list.
+        const auto set = [this](const QString &protocol, bool enabled) {
+            ruleptr->protocol.removeAll(protocol);
+            if (enabled)
+                ruleptr->protocol << protocol;
+        };
+        set("tls", routeProtocolTLSCB->isChecked());
+        set("http", routeProtocolHTTPCB->isChecked());
+        set("bittorrent", routeProtocolBTCB->isChecked());
+        set("quic", routeProtocolQUICCB->isChecked());
     }
 };

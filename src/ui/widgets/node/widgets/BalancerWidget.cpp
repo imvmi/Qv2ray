@@ -19,7 +19,8 @@ void BalancerWidget::setValue(std::shared_ptr<OutboundObjectMeta> data)
     balancerSelectionCombo->addItems(dispatcher->GetRealOutboundTags());
     balancerTagTxt->setText(data->getDisplayName());
     balancerList->addItems(data->outboundTags);
-    strategyCB->setCurrentText(data->strategyType);
+    // Xray ignores the case.
+    strategyCB->setCurrentIndex(qMax(0, strategyCB->findText(data->strategyType, Qt::MatchFixedString)));
 }
 
 void BalancerWidget::changeEvent(QEvent *e)
@@ -93,7 +94,8 @@ void BalancerWidget::on_showHideBtn_clicked()
     tabWidget->setVisible(!tabWidget->isVisible());
 }
 
-void BalancerWidget::on_strategyCB_currentIndexChanged(const QString &arg1)
+void BalancerWidget::on_strategyCB_currentTextChanged(const QString &arg1)
 {
-    outboundData->strategyType = arg1;
+    if (outboundData)
+        outboundData->strategyType = arg1;
 }

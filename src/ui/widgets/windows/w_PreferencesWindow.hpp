@@ -95,8 +95,8 @@ class PreferencesWindow
     void on_qvProxyAddressTxt_textEdited(const QString &arg1);
     void on_qvProxyTypeCombo_currentTextChanged(const QString &arg1);
     void on_qvProxyPortCB_valueChanged(int arg1);
-    void on_setTestlatencyCB_stateChanged(int arg1);
-    void on_setTestlatencyOnConnectedCB_stateChanged(int arg1);
+    void on_setTestLatencyCB_stateChanged(int arg1);
+    void on_setTestLatencyOnConnectedCB_stateChanged(int arg1);
     void on_quietModeCB_stateChanged(int arg1);
     void on_tproxyGroupBox_toggled(bool arg1);
     void on_tProxyPort_valueChanged(int arg1);
@@ -137,14 +137,16 @@ class PreferencesWindow
     void on_startMinimizedCB_stateChanged(int arg1);
     void on_exitByCloseEventCB_stateChanged(int arg1);
     void on_httpSniffingMetadataOnly_stateChanged(int arg1);
+    void on_httpSniffingRouteOnlyCB_stateChanged(int arg1);
     void on_socksSniffingMetadataOnly_stateChanged(int arg1);
+    void on_socksSniffingRouteOnlyCB_stateChanged(int arg1);
     void on_tproxySniffingMetadataOnlyCB_stateChanged(int arg1);
+    void on_tproxySniffingRouteOnlyCB_stateChanged(int arg1);
     void on_socksOverrideFakeDNSCB_stateChanged(int arg1);
-    void on_socksOverrideFakeDNSOthersCB_stateChanged(int arg1);
+    void on_socksOverrideQUICCB_stateChanged(int arg1);
     void on_httpOverrideFakeDNSCB_stateChanged(int arg1);
-    void on_httpOverrideFakeDNSOthersCB_stateChanged(int arg1);
     void on_tproxyOverrideFakeDNSCB_stateChanged(int arg1);
-    void on_tproxyOverrideFakeDNSOthersCB_stateChanged(int arg1);
+    void on_tproxyOverrideQUICCB_stateChanged(int arg1);
 
   private:
     DnsSettingsWidget *dnsSettingsWidget;

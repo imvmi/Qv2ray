@@ -238,7 +238,7 @@ CONFIGROOT RouteEditor::OpenEditor()
         if (rules.contains(ruleTag))
         {
             const auto &ruleObject = rules[ruleTag];
-            auto ruleJson = ruleObject.toJson();
+            auto ruleJson = ruleObject.toRule();
             if (ruleJson["outboundTag"].toString().isEmpty())
                 ruleJson.remove("outboundTag");
             else
@@ -253,6 +253,8 @@ CONFIGROOT RouteEditor::OpenEditor()
     //
     // QJsonArray balancers
     QJsonArray balancersArray;
+    // These strategies need the results of the observatory, Xray refuses to start without it.
+    QStringList observedSubjects;
     for (const auto &out : outbounds)
     {
         if (out.metaType != METAOUTBOUND_BALANCER)
@@ -261,10 +263,15 @@ CONFIGROOT RouteEditor::OpenEditor()
         o.tag = out.getDisplayName();
         o.selector = out.outboundTags;
         o.strategy.type = out.strategyType;
-        balancersArray << o.toJson();
+        const auto &originalBalancer = out.originalBalancer;
+        const auto before = originalBalancer.isEmpty() ? QJsonObject{} : BalancerObject::fromJson(originalBalancer).toJson();
+        balancersArray << ApplyJsonChanges(originalBalancer, before, o.toJson());
+        if (QStringList{ "leastping", "leastload" }.contains(out.strategyType.toLower()))
+            observedSubjects << o.selector;
     }
 
-    QJsonObject routingObject;
+    // Keep the fields which this editor has no option for.
+    auto routingObject = root["routing"].toObject();
     routingObject["domainStrategy"] = domainStrategy;
     routingObject["rules"] = rulesJsonArray;
     routingObject["balancers"] = balancersArray;
@@ -293,12 +300,23 @@ CONFIGROOT RouteEditor::OpenEditor()
     // Process DNS
     const auto &[dns, fakedns] = dnsWidget->GetDNSObject();
     root["dns"] = GenerateDNS(dns);
-    root["fakedns"] = fakedns.toJson();
+    // Xray also accepts a list of pools.
+    if (!root["fakedns"].isArray() || fakedns != FakeDNSObject{})
+        root["fakedns"] = fakedns.toJson();
     {
         // Process Observatory
-        QJsonObject observatory;
-        observatory["subjectSelector"] = QJsonArray::fromStringList(SplitLines(obSubjectSelectorTxt->toPlainText()));
-        root["observatory"] = observatory;
+        auto observatory = root["observatory"].toObject();
+        auto subjects = SplitLines(obSubjectSelectorTxt->toPlainText());
+        if (subjects.isEmpty() && !root.contains("burstObservatory"))
+        {
+            observedSubjects.removeDuplicates();
+            subjects = observedSubjects;
+        }
+        observatory["subjectSelector"] = QJsonArray::fromStringList(subjects);
+        if (subjects.isEmpty())
+            root.remove("observatory");
+        else
+            root["observatory"] = observatory;
     }
     return root;
 }
@@ -325,8 +343,9 @@ void RouteEditor::on_addDefaultBtn_clicked()
     // Add default connection from GlobalConfig
     //
     const auto &inboundConfig = GlobalConfig.inboundConfig;
-    const static QJsonObject sniffingOff{ { "enabled", false } };
-    const static QJsonObject sniffingOn{ { "enabled", true }, { "destOverride", QJsonArray{ "http", "tls" } } };
+    const auto GetSniffing = [](const auto &settings) {
+        return GenerateSniffingObject(settings.sniffing, settings.destOverride, settings.metadataOnly, settings.routeOnly);
+    };
     //
     if (inboundConfig.useHTTP)
     {
@@ -335,7 +354,7 @@ void RouteEditor::on_addDefaultBtn_clicked()
                                                      inboundConfig.listenip,          //
                                                      inboundConfig.httpSettings.port, //
                                                      httpSettings,                    //
-                                                     inboundConfig.httpSettings.sniffing ? sniffingOn : sniffingOff);
+                                                     GetSniffing(inboundConfig.httpSettings));
         const auto _ = nodeDispatcher->CreateInbound(httpConfig);
         Q_UNUSED(_)
     }
@@ -349,7 +368,7 @@ void RouteEditor::on_addDefaultBtn_clicked()
                                                       inboundConfig.listenip,           //
                                                       inboundConfig.socksSettings.port, //
                                                       socks,                            //
-                                                      (inboundConfig.socksSettings.sniffing ? sniffingOn : sniffingOff));
+                                                      GetSniffing(inboundConfig.socksSettings));
         const auto _ = nodeDispatcher->CreateInbound(socksConfig);
     }
 
@@ -362,9 +381,9 @@ void RouteEditor::on_addDefaultBtn_clicked()
         if (ts.hasUDP)
             networks << "udp";
         const auto tproxy_network = networks.join(",");
-        auto tproxyInSettings = GenerateDokodemoIN("", 0, tproxy_network, 0, true);
+        auto tproxyInSettings = GenerateDokodemoIN("", 0, tproxy_network, true);
         //
-        const static QJsonObject tproxy_sniff{ { "enabled", true }, { "destOverride", QJsonArray{ "http", "tls" } } };
+        const auto tproxy_sniff = GetSniffing(ts);
         const QJsonObject tproxy_streamSettings{ { "sockopt", QJsonObject{ { "tproxy", ts.mode } } } };
         {
             auto tProxyIn = GenerateInboundEntry("tProxy IPv4", "dokodemo-door", ts.tProxyIP, ts.port, tproxyInSettings);
@@ -440,7 +459,7 @@ void RouteEditor::on_importExistingBtn_clicked()
 {
     const auto ImportConnection = [this](const ConnectionId &_id) {
         const auto root = ConnectionManager->GetConnectionRoot(_id);
-        auto outbound = OUTBOUND(root["outbounds"].toArray()[0].toObject());
+        auto outbound = OUTBOUND(root["outbounds"].toArray().at(0).toObject());
         outbound["tag"] = GetDisplayName(_id);
         auto _ = nodeDispatcher->CreateOutbound(make_normal_outbound(outbound));
         Q_UNUSED(_)

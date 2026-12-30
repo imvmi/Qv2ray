@@ -22,11 +22,11 @@
 
 ### 添加节点
 
-- **分享链接或二维码**：点击主窗口的“导入”，粘贴链接（每行一个）或选择二维码图片。支持 `vless://`、`vmess://`、`ss://` 和 `ssd://`。
+- **分享链接或二维码**：点击主窗口的“导入”，粘贴链接（每行一个）或选择二维码图片。支持 `vless://`、`vmess://`、`trojan://`、`hysteria2://`、`ss://` 和 `ssd://`。
 - **订阅**：点击“分组”，添加订阅并填写订阅地址，选择订阅类型后点击“更新订阅”。
 - **手动填写**：点击“新建”。
 
-支持 VLESS、VMess、Shadowsocks、SOCKS 和 HTTP 节点，不支持 Trojan 和 SSR。
+支持 VLESS、VMess、Trojan、Hysteria2、Shadowsocks、SOCKS 和 HTTP 节点，不支持 SSR。
 
 ### 连接
 

@@ -286,8 +286,8 @@ void ImportConfigWindow::on_beginImportBtn_clicked()
 
             if (const auto &result = V2RayKernelInstance::ValidateConfig(path); result)
             {
+                // Only a warning: outdated settings are converted or can be edited after importing.
                 QvMessageBoxWarn(this, tr("Import config file"), *result);
-                return;
             }
 
             aliasPrefix += "_" + QFileInfo(path).fileName();

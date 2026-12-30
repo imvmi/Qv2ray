@@ -8,6 +8,31 @@
 
 namespace Qv2ray::base::objects
 {
+    // Applies the difference between two versions of the known settings to "target", and keeps the ones which Qv2ray has no option for.
+    inline QJsonObject ApplyJsonChanges(QJsonObject target, const QJsonObject &before, const QJsonObject &after)
+    {
+        for (const auto &key : before.keys())
+            if (!after.contains(key) && !before[key].isObject())
+                target.remove(key);
+
+        for (const auto &key : before.keys() + after.keys())
+        {
+            if (before[key] == after[key])
+                continue;
+            if (before[key].isObject() || after[key].isObject())
+            {
+                const auto object = ApplyJsonChanges(target.value(key).toObject(), before[key].toObject(), after[key].toObject());
+                if (object.isEmpty())
+                    target.remove(key);
+                else
+                    target[key] = object;
+            }
+            else if (after.contains(key))
+                target[key] = after[key];
+        }
+        return target;
+    }
+
     struct DNSObject
     {
         struct DNSServerObject
@@ -17,6 +42,9 @@ namespace Qv2ray::base::objects
             int port;
             QList<QString> domains;
             QList<QString> expectIPs;
+            bool skipFallback = false;
+            // Fields which Qv2ray has no option for.
+            QJsonObject others;
             DNSServerObject() : QV2RAY_DNS_IS_COMPLEX_DNS(false), port(53){};
             DNSServerObject(const QString &_address) : DNSServerObject()
             {
@@ -29,7 +57,9 @@ namespace Qv2ray::base::objects
                        left.address == right.address &&                                     //
                        left.port == right.port &&                                           //
                        left.domains == right.domains &&                                     //
-                       left.expectIPs == right.expectIPs;
+                       left.expectIPs == right.expectIPs &&                                 //
+                       left.skipFallback == right.skipFallback &&                           //
+                       left.others == right.others;
             }
             friend bool operator!=(const DNSServerObject &left, const DNSServerObject &right)
             {
@@ -45,7 +75,18 @@ namespace Qv2ray::base::objects
                     QV2RAY_DNS_IS_COMPLEX_DNS = false;
                     return;
                 }
-                FOREACH_CALL_FUNC(___DESERIALIZE_FROM_JSON_EXTRACT_B_F, F(QV2RAY_DNS_IS_COMPLEX_DNS, address, port, domains, expectIPs));
+                FOREACH_CALL_FUNC(___DESERIALIZE_FROM_JSON_EXTRACT_B_F,
+                                  F(QV2RAY_DNS_IS_COMPLEX_DNS, address, port, domains, expectIPs, skipFallback));
+                others = ___json_object_.toObject();
+                // The newer name in Xray.
+                if (expectIPs.isEmpty())
+                    for (const auto &ip : others.take("expectedIPs").toArray())
+                        expectIPs << ip.toString();
+                for (const auto &key : { "QV2RAY_DNS_IS_COMPLEX_DNS", "address", "port", "domains", "expectIPs", "skipFallback" })
+                    others.remove(key);
+                // Servers from an imported config don't have this flag.
+                if (!___json_object_.toObject().contains("QV2RAY_DNS_IS_COMPLEX_DNS"))
+                    QV2RAY_DNS_IS_COMPLEX_DNS = port != 53 || !domains.isEmpty() || !expectIPs.isEmpty() || skipFallback || !others.isEmpty();
             }
             [[nodiscard]] static auto fromJson(const QJsonValue &___json_object_)
             {
@@ -55,35 +96,90 @@ namespace Qv2ray::base::objects
             }
             [[nodiscard]] const QJsonObject toJson() const
             {
-                QJsonObject ___json_object_;
+                QJsonObject ___json_object_ = others;
                 DNSServerObject ___qjsonstruct_default_check;
-                FOREACH_CALL_FUNC(___SERIALIZE_TO_JSON_EXTRACT_B_F, F(QV2RAY_DNS_IS_COMPLEX_DNS, address, port, domains, expectIPs));
+                FOREACH_CALL_FUNC(___SERIALIZE_TO_JSON_EXTRACT_B_F, F(QV2RAY_DNS_IS_COMPLEX_DNS, address, port, domains, expectIPs, skipFallback));
                 return ___json_object_;
             }
         };
 
+        // Several addresses of a domain are separated by commas.
         QMap<QString, QString> hosts;
         QList<DNSServerObject> servers;
         QString clientIp;
         QString tag;
         bool disableCache = false;
         bool disableFallback = false;
+        bool disableFallbackIfMatch = false;
+        bool enableParallelQuery = false;
+        bool useSystemHosts = false;
         QString queryStrategy = "UseIP";
+        // Fields which Qv2ray has no option for.
+        QJsonObject others;
         friend bool operator==(const DNSObject &left, const DNSObject &right)
         {
-            return left.hosts == right.hosts &&                     //
-                   left.servers == right.servers &&                 //
-                   left.clientIp == right.clientIp &&               //
-                   left.tag == right.tag &&                         //
-                   left.disableCache == right.disableCache &&       //
-                   left.disableFallback == right.disableFallback && //
-                   left.queryStrategy == right.queryStrategy;
+            return left.hosts == right.hosts &&                                   //
+                   left.servers == right.servers &&                               //
+                   left.clientIp == right.clientIp &&                             //
+                   left.tag == right.tag &&                                       //
+                   left.disableCache == right.disableCache &&                     //
+                   left.disableFallback == right.disableFallback &&               //
+                   left.disableFallbackIfMatch == right.disableFallbackIfMatch && //
+                   left.enableParallelQuery == right.enableParallelQuery &&       //
+                   left.useSystemHosts == right.useSystemHosts &&                 //
+                   left.queryStrategy == right.queryStrategy &&                   //
+                   left.others == right.others;
         }
         friend bool operator!=(const DNSObject &left, const DNSObject &right)
         {
             return !(left == right);
         }
-        JSONSTRUCT_REGISTER(DNSObject, F(hosts, servers, clientIp, tag, disableCache, disableFallback, queryStrategy))
+        void loadJson(const QJsonValue &___json_object_)
+        {
+            DNSObject ___qjsonstruct_default_check;
+            FOREACH_CALL_FUNC(___DESERIALIZE_FROM_JSON_EXTRACT_B_F, F(servers, clientIp, tag, disableCache, disableFallback, disableFallbackIfMatch,
+                                                                      enableParallelQuery, useSystemHosts, queryStrategy));
+            others = ___json_object_.toObject();
+            const auto hostsObject = others.take("hosts").toObject();
+            hosts.clear();
+            for (const auto &host : hostsObject.keys())
+            {
+                QStringList addresses{ hostsObject[host].toString() };
+                if (hostsObject[host].isArray())
+                    addresses = hostsObject[host].toVariant().toStringList();
+                hosts[host] = addresses.join(",");
+            }
+            for (const auto &key : { "servers", "clientIp", "tag", "disableCache", "disableFallback", "disableFallbackIfMatch", "enableParallelQuery",
+                                     "useSystemHosts", "queryStrategy" })
+                others.remove(key);
+        }
+        [[nodiscard]] static auto fromJson(const QJsonValue &___json_object_)
+        {
+            DNSObject _t;
+            _t.loadJson(___json_object_);
+            return _t;
+        }
+        [[nodiscard]] const QJsonObject toJson() const
+        {
+            QJsonObject ___json_object_ = others;
+            DNSObject ___qjsonstruct_default_check;
+            FOREACH_CALL_FUNC(___SERIALIZE_TO_JSON_EXTRACT_B_F, F(servers, clientIp, tag, disableCache, disableFallback, disableFallbackIfMatch,
+                                                                  enableParallelQuery, useSystemHosts, queryStrategy));
+            QJsonObject hostsObject;
+            for (const auto &host : hosts.keys())
+            {
+                QStringList addresses;
+                for (const auto &address : hosts[host].split(","))
+                    if (!address.trimmed().isEmpty())
+                        addresses << address.trimmed();
+                if (host.isEmpty() || addresses.isEmpty())
+                    continue;
+                hostsObject[host] = addresses.count() == 1 ? QJsonValue(addresses.first()) : QJsonArray::fromStringList(addresses);
+            }
+            if (!hostsObject.isEmpty())
+                ___json_object_["hosts"] = hostsObject;
+            return ___json_object_;
+        }
     };
     //
     // Used in config generation
@@ -115,14 +211,40 @@ namespace Qv2ray::base::objects
         //
         QString network;
         QList<QString> protocol;
-        QString attrs;
+        // The rule as it was loaded, contains the fields which Qv2ray has no option for.
+        QJsonObject original;
         JSONSTRUCT_COMPARE(RuleObject, type, outboundTag, balancerTag, //
                            QV2RAY_RULE_ENABLED, QV2RAY_RULE_TAG,       //
-                           domain, ip, port, sourcePort, network, source, inboundTag, protocol, attrs)
+                           domain, ip, port, sourcePort, network, source, inboundTag, protocol)
         JSONSTRUCT_REGISTER(RuleObject,                              //
                             A(type, outboundTag, balancerTag),       //
                             A(QV2RAY_RULE_ENABLED, QV2RAY_RULE_TAG), //
-                            F(domain, ip, port, sourcePort, network, source, inboundTag, protocol, attrs))
+                            F(domain, ip, port, sourcePort, network, source, inboundTag, protocol))
+        static RuleObject loadFromRule(QJsonObject json)
+        {
+            // Xray accepts several names and types for the same field.
+            const auto rename = [&json](const QString &from, const QString &to) {
+                if (json.contains(from) && !json.contains(to))
+                    json[to] = json.take(from);
+            };
+            rename("sourceIP", "source");
+            rename("domains", "domain");
+            for (const auto &key : { "port", "sourcePort" })
+                if (json.value(key).isDouble())
+                    json[key] = QString::number(json.value(key).toInt());
+            for (const auto &key : { "domain", "ip", "source", "inboundTag", "protocol" })
+                if (json.value(key).isString())
+                    json[key] = QJsonArray::fromStringList(json.value(key).toString().split(","));
+            if (json.value("network").isArray())
+                json["network"] = json.value("network").toVariant().toStringList().join(",");
+            auto rule = fromJson(json);
+            rule.original = json;
+            return rule;
+        }
+        [[nodiscard]] QJsonObject toRule() const
+        {
+            return ApplyJsonChanges(original, original.isEmpty() ? QJsonObject{} : fromJson(original).toJson(), toJson());
+        }
     };
     //
     //
@@ -272,6 +394,15 @@ namespace Qv2ray::base::objects
 
         //
         //
+        struct HysteriaObject
+        {
+            int version = 2;
+            QString auth;
+            JSONSTRUCT_COMPARE(HysteriaObject, version, auth)
+            JSONSTRUCT_REGISTER(HysteriaObject, A(version), F(auth))
+        };
+        //
+        //
         struct SockoptObject
         {
             int mark = 0;
@@ -341,10 +472,13 @@ namespace Qv2ray::base::objects
         transfer::XHTTPObject xhttpSettings;
         transfer::HTTPUpgradeObject httpupgradeSettings;
         transfer::gRPCObject grpcSettings;
+        transfer::HysteriaObject hysteriaSettings;
         JSONSTRUCT_COMPARE(StreamSettingsObject, network, security, sockopt, //
-                           tcpSettings, tlsSettings, realitySettings, kcpSettings, wsSettings, xhttpSettings, httpupgradeSettings, grpcSettings)
+                           tcpSettings, tlsSettings, realitySettings, kcpSettings, wsSettings, xhttpSettings, httpupgradeSettings, grpcSettings,
+                           hysteriaSettings)
         JSONSTRUCT_REGISTER(StreamSettingsObject, F(network, security, sockopt),
-                            F(tcpSettings, tlsSettings, realitySettings, kcpSettings, wsSettings, xhttpSettings, httpupgradeSettings, grpcSettings))
+                            F(tcpSettings, tlsSettings, realitySettings, kcpSettings, wsSettings, xhttpSettings, httpupgradeSettings, grpcSettings,
+                              hysteriaSettings))
     };
 
     // Xray accepts several names for the same transport.

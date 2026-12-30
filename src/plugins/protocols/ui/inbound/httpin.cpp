@@ -22,7 +22,6 @@ void HTTPInboundEditor::SetContent(const QJsonObject &content)
 {
     PLUGIN_EDITOR_LOADING_SCOPE({
         this->content = content; // HTTP
-        httpTimeoutSpinBox->setValue(content["timeout"].toInt());
         httpTransparentCB->setChecked(content["allowTransparent"].toBool());
         httpAccountListBox->clear();
 
@@ -31,12 +30,6 @@ void HTTPInboundEditor::SetContent(const QJsonObject &content)
             httpAccountListBox->addItem(user.toObject()["user"].toString() + ":" + user.toObject()["pass"].toString());
         }
     })
-}
-
-void HTTPInboundEditor::on_httpTimeoutSpinBox_valueChanged(int arg1)
-{
-    PLUGIN_EDITOR_LOADING_GUARD
-    content["timtout"] = arg1;
 }
 
 void HTTPInboundEditor::on_httpTransparentCB_stateChanged(int arg1)
