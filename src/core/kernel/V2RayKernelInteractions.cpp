@@ -177,7 +177,7 @@ namespace Qv2ray::core::kernel
             process.setProcessEnvironment(env);
             DEBUG("Starting V2Ray core with test options");
 #ifdef QV2RAY_USE_V5_CORE
-            process.start(kernelPath, { "test", "-c", path }, QIODevice::ReadWrite | QIODevice::Text);
+            process.start(kernelPath, { "run", "-test", "-config", path }, QIODevice::ReadWrite | QIODevice::Text);
 #else
             process.start(kernelPath, { "-test", "-config", path }, QIODevice::ReadWrite | QIODevice::Text);
 #endif
@@ -254,8 +254,6 @@ namespace Qv2ray::core::kernel
             for (const auto &item : root[isOutbound ? "outbounds" : "inbounds"].toArray())
             {
                 const auto tag = item.toObject()["tag"].toString("");
-                if (tag == API_TAG_INBOUND)
-                    continue;
                 if (tag.isEmpty())
                 {
                     LOG("Ignored inbound with empty tag.");

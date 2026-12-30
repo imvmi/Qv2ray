@@ -60,7 +60,12 @@ using namespace Qv2ray::base::objects::transfer;
 #define QV2RAY_CONFIG_FILE_EXTENSION ".qv2ray.json"
 #define QV2RAY_GENERATED_DIR (QV2RAY_CONFIG_DIR + "generated/")
 
-#if !defined(QV2RAY_DEFAULT_VCORE_PATH) && !defined(QV2RAY_DEFAULT_VASSETS_PATH)
+#if !defined(QV2RAY_DEFAULT_VCORE_PATH) && !defined(QV2RAY_DEFAULT_VASSETS_PATH) && defined(Q_OS_MACOS)
+// The core and its assets are inside the application bundle.
+#define QV2RAY_HAS_BUNDLED_VCORE
+#define QV2RAY_DEFAULT_VASSETS_PATH (QDir::cleanPath(QCoreApplication::applicationDirPath() + "/../Resources/vcore"))
+#define QV2RAY_DEFAULT_VCORE_PATH (QV2RAY_DEFAULT_VASSETS_PATH + "/xray")
+#elif !defined(QV2RAY_DEFAULT_VCORE_PATH) && !defined(QV2RAY_DEFAULT_VASSETS_PATH)
 #define QV2RAY_DEFAULT_VASSETS_PATH (QV2RAY_CONFIG_DIR + "vcore/")
 #define QV2RAY_DEFAULT_VCORE_PATH (QV2RAY_CONFIG_DIR + "vcore/v2ray" QV2RAY_EXECUTABLE_SUFFIX)
 #if !defined(QV2RAY_USE_V5_CORE)
@@ -80,6 +85,5 @@ using namespace Qv2ray::base::objects::transfer;
 #define OUTBOUND_TAG_FORWARD_PROXY "QV2RAY_FORWARD_PROXY"
 
 #define API_TAG_DEFAULT "QV2RAY_API"
-#define API_TAG_INBOUND "QV2RAY_API_INBOUND"
 
 #define QV2RAY_USE_FPROXY_KEY "_QV2RAY_USE_GLOBAL_FORWARD_PROXY_"

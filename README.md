@@ -30,7 +30,7 @@ gcc 写于 8 月 17 日
 
 ### macOS (Apple 芯片)
 
-本仓库的 CI 只构建 Apple 芯片 (arm64) 的 DMG，要求 macOS 12 或更高版本。在 Mac 上本地构建：
+本仓库的 CI 只构建 Apple 芯片 (arm64) 的 DMG，要求 macOS 13 或更高版本。在 Mac 上本地构建：
 
 ```bash
 git submodule update --init --recursive
@@ -45,7 +45,9 @@ DMG 使用 ad-hoc 签名，没有经过 Apple 公证。首次打开如果被系�
 xattr -dr com.apple.quarantine /Applications/qv2ray.app
 ```
 
-Qv2ray 不包含 V2Ray 核心，默认使用 `brew install v2ray` 安装的 arm64 核心，也可以在首选项中指定其他路径。
+DMG 内置 [Xray](https://github.com/XTLS/Xray-core) 核心 (MPL-2.0) 以及 `geoip.dat`、`geosite.dat`，安装后即可使用，也可以在首选项中指定其他核心。
+
+Xray 已移除以下旧功能，使用它们的节点无法启动：HTTP/2 和 QUIC 传输、mKCP 的 seed 与 header、旧版 XTLS（`security: xtls`）以及 `allowInsecure`。
 
 <table>
  <tr>
