@@ -40,6 +40,21 @@ echo "$count Mach-O files checked"
 codesign --verify --deep --strict --verbose=2 "$APP"
 plutil -lint "$APP/Contents/Info.plist"
 
+echo "== Bundled core"
+CORE="$APP/Contents/Resources/vcore"
+"$CORE/xray" version
+cat >"$WORK_DIR/core.json" <<'JSON'
+{
+  "inbounds": [{ "listen": "127.0.0.1", "port": 18889, "protocol": "http", "tag": "in" }],
+  "outbounds": [{ "protocol": "freedom", "tag": "DIRECT" }],
+  "routing": { "rules": [
+    { "type": "field", "ip": ["geoip:private", "geoip:cn"], "outboundTag": "DIRECT" },
+    { "type": "field", "domain": ["geosite:cn"], "outboundTag": "DIRECT" }
+  ] }
+}
+JSON
+env -i XRAY_LOCATION_ASSET="$CORE" "$CORE/xray" run -test -config "$WORK_DIR/core.json"
+
 echo "== Start"
 mkdir "$WORK_DIR/config"
 RUN=(env -i HOME="$HOME" USER="$USER" PATH=/usr/bin:/bin TMPDIR="$WORK_DIR" QV2RAY_CONFIG_PATH="$WORK_DIR/config" "$APP/Contents/MacOS/qv2ray")
@@ -50,5 +65,6 @@ sleep 20
 cat "$WORK_DIR/log"
 kill -0 "$APP_PID" 2>/dev/null || fail "Qv2ray exited within 20 seconds"
 [[ $(grep -c 'Loaded plugin:' "$WORK_DIR/log") -ge 2 ]] || fail "built-in plugins were not loaded"
+grep -q 'Resources[\\]*/vcore[\\]*/xray' "$WORK_DIR/config/Qv2ray.conf" || fail "the bundled core is not the default"
 codesign --verify --deep --strict "$APP" || fail "running Qv2ray invalidated its signature"
 echo "OK"

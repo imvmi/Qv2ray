@@ -258,6 +258,15 @@ namespace Qv2ray::core::config
 
             // Let's save the config.
             GlobalConfig.loadJson(conf);
+#ifdef QV2RAY_HAS_BUNDLED_VCORE
+            // The saved path is outdated if the application has been moved, or if a separately installed core has been removed.
+            if (!QFile::exists(GlobalConfig.kernelConfig.KernelPath()))
+            {
+                LOG("The configured core doesn't exist, using the bundled one.");
+                GlobalConfig.kernelConfig.KernelPath(QV2RAY_DEFAULT_VCORE_PATH);
+                GlobalConfig.kernelConfig.AssetsPath(QV2RAY_DEFAULT_VASSETS_PATH);
+            }
+#endif
             SaveGlobalSettings();
             return true;
         }

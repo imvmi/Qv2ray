@@ -7,11 +7,12 @@ set -euo pipefail
 
 VCPKG_TAG=2026.04.27
 APPDMG_VERSION=0.6.6
-DEPLOYMENT_TARGET=12.0 # keep in sync with cmake/vcpkg-triplets/arm64-osx.cmake
+XRAY_VERSION=v26.10.31
+# Xray is built with Go 1.27, which needs macOS 13.
+DEPLOYMENT_TARGET=13.0 # keep in sync with cmake/vcpkg-triplets/arm64-osx.cmake
 
 SOURCE_DIR=$(cd "$(dirname "$0")/.." && pwd)
 BUILD_DIR="$SOURCE_DIR/build-macos-arm64"
-BREW_V2RAY=/opt/homebrew/opt/v2ray
 
 if [[ "$(uname -sm)" != "Darwin arm64" ]]; then
     echo "This script must run on a Mac with Apple Silicon." >&2
@@ -35,8 +36,24 @@ VCPKG_INSTALLED="$BUILD_DIR/vcpkg_installed"
     --overlay-triplets "$SOURCE_DIR/cmake/vcpkg-triplets" \
     --x-install-root "$VCPKG_INSTALLED"
 
+CORE_DIR="$BUILD_DIR/xray-$XRAY_VERSION"
+if [[ ! -d "$CORE_DIR" ]]; then
+    XRAY_ZIP="$BUILD_DIR/Xray-macos-arm64-v8a.zip"
+    XRAY_URL="https://github.com/XTLS/Xray-core/releases/download/$XRAY_VERSION/Xray-macos-arm64-v8a.zip"
+    curl -fL --retry 3 -o "$XRAY_ZIP" "$XRAY_URL"
+    curl -fL --retry 3 -o "$XRAY_ZIP.dgst" "$XRAY_URL.dgst"
+    XRAY_SHA256=$(shasum -a 256 "$XRAY_ZIP" | cut -d ' ' -f 1)
+    echo "Xray $XRAY_VERSION SHA-256: $XRAY_SHA256"
+    if ! grep -qi "$XRAY_SHA256" "$XRAY_ZIP.dgst"; then
+        echo "Xray checksum mismatch" >&2
+        exit 1
+    fi
+    rm -rf "$CORE_DIR.tmp"
+    unzip -q "$XRAY_ZIP" -d "$CORE_DIR.tmp"
+    mv "$CORE_DIR.tmp" "$CORE_DIR"
+fi
+
 rm -rf "$BUILD_DIR/installed"
-# The core path is not bin/v2ray, which is a shell script and fails Qv2ray's ABI check.
 cmake -S "$SOURCE_DIR" -B "$BUILD_DIR/cmake" -GNinja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$BUILD_DIR/installed" \
@@ -51,8 +68,7 @@ cmake -S "$SOURCE_DIR" -B "$BUILD_DIR/cmake" -GNinja \
     -DVCPKG_INSTALLED_DIR="$VCPKG_INSTALLED" \
     -DGRPC_CPP_PLUGIN="$VCPKG_INSTALLED/arm64-osx/tools/grpc/grpc_cpp_plugin" \
     -DQV2RAY_QT6=ON \
-    -DQV2RAY_DEFAULT_VCORE_PATH="$BREW_V2RAY/libexec/v2ray" \
-    -DQV2RAY_DEFAULT_VASSETS_PATH="$BREW_V2RAY/share/v2ray"
+    -DQV2RAY_BUNDLED_CORE_DIR="$CORE_DIR"
 cmake --build "$BUILD_DIR/cmake" --parallel "$(sysctl -n hw.logicalcpu)"
 cmake --install "$BUILD_DIR/cmake"
 

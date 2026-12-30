@@ -50,6 +50,18 @@ install(TARGETS qv2ray
     BUNDLE  DESTINATION .   COMPONENT Runtime
     RUNTIME DESTINATION bin COMPONENT Runtime
     )
+
+set(QV2RAY_BUNDLED_CORE_DIR "" CACHE PATH "Directory with the xray executable, geoip.dat, geosite.dat and LICENSE to bundle")
+if(QV2RAY_BUNDLED_CORE_DIR)
+    install(PROGRAMS "${QV2RAY_BUNDLED_CORE_DIR}/xray"
+        DESTINATION qv2ray.app/Contents/Resources/vcore COMPONENT Runtime)
+    install(FILES
+        "${QV2RAY_BUNDLED_CORE_DIR}/geoip.dat"
+        "${QV2RAY_BUNDLED_CORE_DIR}/geosite.dat"
+        "${QV2RAY_BUNDLED_CORE_DIR}/LICENSE"
+        DESTINATION qv2ray.app/Contents/Resources/vcore COMPONENT Runtime)
+endif()
+
 include(cmake/deployment.cmake)
 
 if(QV2RAY_AUTO_DEPLOY)
@@ -63,7 +75,7 @@ if(QV2RAY_AUTO_DEPLOY)
 
     # Apple Silicon refuses to run code without a valid signature, and macdeployqt modifies
     # the binaries, so an ad-hoc signature must be applied as the very last step.
-    # Plugins are in Resources, where "codesign --deep" doesn't look for code.
+    # Plugins and the core are in Resources, where "codesign --deep" doesn't look for code.
     install(CODE "
         set(QV2RAY_APP \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/qv2ray.app\")
         function(qv2ray_run)
@@ -74,8 +86,9 @@ if(QV2RAY_AUTO_DEPLOY)
         endfunction()
         qv2ray_run(\"${MACDEPLOYQT_EXECUTABLE}\" \"\${QV2RAY_APP}\" -verbose=1)
         file(GLOB QV2RAY_BUNDLED_PLUGINS \"\${QV2RAY_APP}/Contents/Resources/plugins/*\")
-        foreach(plugin \${QV2RAY_BUNDLED_PLUGINS})
-            qv2ray_run(codesign --force --sign - \"\${plugin}\")
+        file(GLOB QV2RAY_BUNDLED_CORE \"\${QV2RAY_APP}/Contents/Resources/vcore/xray\")
+        foreach(code \${QV2RAY_BUNDLED_PLUGINS} \${QV2RAY_BUNDLED_CORE})
+            qv2ray_run(codesign --force --sign - \"\${code}\")
         endforeach()
         qv2ray_run(codesign --force --deep --sign - \"\${QV2RAY_APP}\")
         " COMPONENT Runtime)
