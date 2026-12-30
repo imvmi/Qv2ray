@@ -76,7 +76,7 @@ namespace Qv2ray::components::latency::icmping
         if (isAddr() == -1)
         {
             getAddrHandle = loop->resource<uvw::GetAddrInfoReq>();
-            sprintf(digitBuffer, "%d", req.port);
+            snprintf(digitBuffer, sizeof(digitBuffer), "%d", req.port);
         }
         async_DNS_lookup(0, 0);
     }

@@ -3,7 +3,12 @@ name: macOS arm64 DMG
 on:
   push:
     branches: [dev]
+    paths-ignore: &docs
+      - '**.md'
+      - LICENSE
+      - .github/ISSUE_TEMPLATE/**
   pull_request:
+    paths-ignore: *docs
   release:
     types: [published]
   workflow_dispatch:
@@ -27,6 +32,8 @@ jobs:
     env:
       _QV2RAY_BUILD_INFO_: Qv2ray built from GitHub Actions
       _QV2RAY_BUILD_EXTRA_INFO_: ${{ github.sha }}-macos-arm64
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 300M
     steps:
       - uses: actions/checkout@v5
         with:
@@ -36,9 +43,32 @@ jobs:
           version: ${{ env.QT_VERSION }}
           cache: true
       - name: Install build tools
-        run: brew list ninja >/dev/null 2>&1 || brew install ninja
+        # Homebrew would compile ccache and its dependencies from source on an Intel Mac.
+        env:
+          CCACHE_VERSION: 4.12.2
+          CCACHE_SHA256: d3afaf5ed3f81b922b4a8966ae4784ec733dbd104b863aba8fea4ec89e1741f5
+        run: |
+          brew list ninja >/dev/null 2>&1 || brew install ninja
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 -o ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/ccache-$CCACHE_VERSION-darwin.tar.gz"
+          echo "$CCACHE_SHA256  ccache.tar.gz" | shasum -a 256 -c -
+          tar xzf ccache.tar.gz
+          echo "$RUNNER_TEMP/ccache-$CCACHE_VERSION-darwin" >> "$GITHUB_PATH"
+      - name: Restore compiled files
+        id: ccache
+        uses: actions/cache/restore@v5
+        with:
+          path: .ccache
+          key: ccache-arm64-${{ env.QT_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-arm64-${{ env.QT_VERSION }}-
       - name: Build
         run: ./scripts/build-macos-arm64.sh
+      - name: Save compiled files
+        if: always() && steps.ccache.outcome == 'success'
+        uses: actions/cache/save@v5
+        with:
+          path: .ccache
+          key: ${{ steps.ccache.outputs.cache-primary-key }}
       - name: Check architecture, dependencies and signatures
         run: ./scripts/verify-macos-arm64.sh build-macos-arm64/Qv2ray.dmg
       - uses: actions/upload-artifact@v6

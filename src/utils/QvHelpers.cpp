@@ -176,15 +176,13 @@ namespace Qv2ray::common
     {
         const static char *sizes[5] = { "B", "KB", "MB", "GB", "TB" };
         auto _bytes = b;
-        char str[64];
         int i;
 
         double dblByte = _bytes;
         for (i = 0; i < 5 && _bytes >= 1000; i++, _bytes /= 1000)
             dblByte = _bytes / 1000.0;
 
-        sprintf(str, "%.2f", dblByte);
-        return QString(str) + " " + QString(sizes[i]);
+        return QString::number(dblByte, 'f', 2) + " " + QString(sizes[i]);
     }
 
     bool IsValidFileName(const QString &fileName)

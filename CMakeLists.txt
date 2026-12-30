@@ -252,7 +252,13 @@ set(QV2RAY_BUILD_INFO ${_QV2RAY_BUILD_INFO_STR_})
 set(QV2RAY_BUILD_EXTRA_INFO ${_QV2RAY_BUILD_EXTRA_INFO_STR_})
 
 add_definitions(-D_QV2RAY_BUILD_INFO_STR_="${_QV2RAY_BUILD_INFO_STR_}")
-add_definitions(-D_QV2RAY_BUILD_EXTRA_INFO_STR_="${_QV2RAY_BUILD_EXTRA_INFO_STR_}")
+# This holds the commit in CI builds. Only pass it to the files that use it,
+# or every commit would compile everything again.
+set_source_files_properties(
+    ${CMAKE_SOURCE_DIR}/src/base/Qv2rayBaseApplication.cpp
+    ${CMAKE_SOURCE_DIR}/src/ui/widgets/windows/w_PreferencesWindow.cpp
+    PROPERTIES COMPILE_DEFINITIONS "_QV2RAY_BUILD_EXTRA_INFO_STR_=\"${_QV2RAY_BUILD_EXTRA_INFO_STR_}\""
+    )
 message("Qv2ray Version: ${_QV2RAY_BUILD_INFO_STR_} - ${_QV2RAY_BUILD_EXTRA_INFO_STR_}")
 
 # ==================================================================================
@@ -432,6 +438,25 @@ target_link_libraries(qv2ray PUBLIC
     ${QV2RAY_QRENCODE_LIBRARY}
     )
 
+
+# ==================================================================================
+# Precompiled Qt headers
+# ==================================================================================
+if(QV2RAY_USE_QWIDGET AND NOT CMAKE_VERSION VERSION_LESS "3.16")
+    target_precompile_headers(qv2ray_baselib PRIVATE <QtCore> <QtNetwork>)
+    target_precompile_headers(qv2ray PRIVATE <QtWidgets> <QtNetwork>)
+    set(QV2RAY_PCH_TARGETS qv2ray_baselib qv2ray)
+    if(QV2RAY_HAS_BUILTIN_PLUGINS)
+        target_precompile_headers(${PROTOCOL_PLUGIN_TARGET} PRIVATE <QtWidgets>)
+        list(APPEND QV2RAY_PCH_TARGETS ${PROTOCOL_PLUGIN_TARGET})
+    endif()
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        # ccache can only reuse results if the precompiled header doesn't contain timestamps.
+        foreach(target ${QV2RAY_PCH_TARGETS})
+            target_compile_options(${target} PRIVATE "SHELL:-Xclang -fno-pch-timestamp")
+        endforeach()
+    endif()
+endif()
 
 # ==================================================================================
 # Qv2ray Unit Tests
