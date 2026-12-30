@@ -1,8 +1,9 @@
-#include "QvGeositeReader.hpp"
-
+// Must come before Qt, whose keyword macros conflict with abseil.
 #ifndef ANDROID
 #include "v2ray_geosite.pb.h"
 #endif
+
+#include "QvGeositeReader.hpp"
 
 #define QV_MODULE_NAME "GeositeReader"
 
@@ -45,8 +46,6 @@ namespace Qv2ray::components::geosite
             }
 
             LOG("Loaded " + QSTRN(list.count()) + " geosite entries from data file.");
-            // Optional:  Delete all global objects allocated by libprotobuf.
-            google::protobuf::ShutdownProtobufLibrary();
 #endif
             list.sort();
             GeositeEntries[filepath] = list;

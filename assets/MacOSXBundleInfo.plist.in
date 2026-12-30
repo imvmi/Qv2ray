@@ -32,6 +32,7 @@
 	<string>${MACOSX_BUNDLE_COPYRIGHT}</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	${QV2RAY_PLIST_MINIMUM_SYSTEM}
 	<key>NSHighResolutionCapable</key>
 	<string>True</string>
 	<key>CFBundleURLTypes</key>

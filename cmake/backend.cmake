@@ -1,8 +1,28 @@
 find_program(GRPC_CPP_PLUGIN grpc_cpp_plugin)
 
-find_package(gRPC CONFIG QUIET)
-find_package(Protobuf REQUIRED)
-protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS ${CMAKE_SOURCE_DIR}/assets/v2ray_geosite.proto)
+if(APPLE)
+    # Current protobuf depends on abseil, which only the CMake config packages know about.
+    find_package(Protobuf CONFIG REQUIRED)
+    find_package(gRPC CONFIG REQUIRED)
+    set(Protobuf_PROTOC_EXECUTABLE $<TARGET_FILE:protobuf::protoc>)
+    if(NOT GRPC_CPP_PLUGIN)
+        message(FATAL_ERROR "grpc_cpp_plugin not found, please specify GRPC_CPP_PLUGIN")
+    endif()
+else()
+    find_package(gRPC CONFIG QUIET)
+    find_package(Protobuf REQUIRED)
+endif()
+
+set(PROTO_SRCS "${CMAKE_CURRENT_BINARY_DIR}/v2ray_geosite.pb.cc")
+set(PROTO_HDRS "${CMAKE_CURRENT_BINARY_DIR}/v2ray_geosite.pb.h")
+add_custom_command(
+    OUTPUT "${PROTO_SRCS}" "${PROTO_HDRS}"
+    COMMAND ${Protobuf_PROTOC_EXECUTABLE}
+    ARGS --cpp_out "${CMAKE_CURRENT_BINARY_DIR}"
+    -I "${CMAKE_SOURCE_DIR}/assets"
+    "${CMAKE_SOURCE_DIR}/assets/v2ray_geosite.proto"
+    DEPENDS "${CMAKE_SOURCE_DIR}/assets/v2ray_geosite.proto"
+    )
 
 # Debian, for example, cannot find gRPC in a proper way.
 # This is used as a fallback searching method
