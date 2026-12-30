@@ -1635,8 +1635,8 @@ Custom DNS Settings</source>
       <translation>编译信息</translation>
     </message>
     <message>
-      <source>Official Repo</source>
-      <translation>官方仓库</translation>
+      <source>Project Homepage</source>
+      <translation>项目主页</translation>
     </message>
     <message>
       <source>License</source>

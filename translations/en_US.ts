@@ -1624,7 +1624,7 @@ Custom DNS Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Official Repo</source>
+        <source>Project Homepage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
