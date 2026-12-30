@@ -23,11 +23,10 @@ jobs:
     # Cross-compile on Intel: GitHub often has no free arm64 Mac, and cancels the job after 15 minutes.
     # Not macOS 26: Qt 6.8 links the AGL framework, which its SDK no longer has.
     runs-on: macos-15-intel
-    timeout-minutes: 180
+    timeout-minutes: 60
     env:
       _QV2RAY_BUILD_INFO_: Qv2ray built from GitHub Actions
       _QV2RAY_BUILD_EXTRA_INFO_: ${{ github.sha }}-macos-arm64
-      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-cache
     steps:
       - uses: actions/checkout@v5
         with:
@@ -36,30 +35,10 @@ jobs:
         with:
           version: ${{ env.QT_VERSION }}
           cache: true
-      - name: Restore vcpkg packages
-        id: vcpkg-cache
-        uses: actions/cache/restore@v5
-        with:
-          path: .vcpkg-cache
-          key: vcpkg-arm64-${{ hashFiles('scripts/build-macos-arm64.sh', 'cmake/vcpkg-triplets/*') }}-${{ github.run_id }}
-          restore-keys: |
-            vcpkg-arm64-${{ hashFiles('scripts/build-macos-arm64.sh', 'cmake/vcpkg-triplets/*') }}-
-            vcpkg-arm64-
       - name: Install build tools
-        run: |
-          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
-          for tool in ninja pkgconf; do brew list "$tool" >/dev/null 2>&1 || brew install "$tool"; done
-      # The runner image may set VCPKG_ROOT to its own, unpinned copy.
-      - name: Build dependencies
-        run: env -u VCPKG_ROOT ./scripts/build-macos-arm64.sh deps
-      - name: Save vcpkg packages
-        if: always()
-        uses: actions/cache/save@v5
-        with:
-          path: .vcpkg-cache
-          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
+        run: brew list ninja >/dev/null 2>&1 || brew install ninja
       - name: Build
-        run: env -u VCPKG_ROOT ./scripts/build-macos-arm64.sh
+        run: ./scripts/build-macos-arm64.sh
       - name: Check architecture, dependencies and signatures
         run: ./scripts/verify-macos-arm64.sh build-macos-arm64/Qv2ray.dmg
       - uses: actions/upload-artifact@v6

@@ -261,7 +261,6 @@ message("Qv2ray Version: ${_QV2RAY_BUILD_INFO_STR_} - ${_QV2RAY_BUILD_EXTRA_INFO
 include(cmake/libuv.cmake)
 include(cmake/libcurl.cmake)
 include(cmake/libsemver.cmake)
-include(cmake/backend.cmake)
 include(3rdparty/QJsonStruct/QJsonStruct.cmake)
 
 # ==================================================================================
@@ -311,15 +310,10 @@ add_library(qv2ray_baselib STATIC
     ${SINGLEAPPLICATION_SOURCES}
     ${QVPLUGIN_INTERFACE_HEADERS}
     ${LIBSEMVER_SOURCES}
-    ${PROTO_SRCS}
-    ${PROTO_HDRS}
-    ${API_GRPC_SRCS}
-    ${API_PROTO_SRCS}
     )
 
 target_link_libraries(qv2ray_baselib
     ${QV2RAY_QT_LIBS}
-    ${QV2RAY_BACKEND_LIBRARY}
     ${LibUV_LIBRARIES}
     ${CURL_LIBRARIES}
     ${SINGLEAPPLICATION_LIBRARY}
@@ -334,7 +328,6 @@ target_include_directories(qv2ray_baselib PUBLIC
     ${CURL_INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${Protobuf_INCLUDE_DIRS}
     )
 
 if(QV2RAY_USE_V5_CORE)
@@ -430,7 +423,6 @@ target_include_directories(qv2ray PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_BINARY_DIR}
     ${QNODEEDITOR_INCLUDE_PATH}
-    ${Protobuf_INCLUDE_DIRS}
     )
 
 target_link_libraries(qv2ray PUBLIC

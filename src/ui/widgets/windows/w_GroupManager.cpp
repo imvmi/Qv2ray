@@ -499,17 +499,8 @@ void GroupManager::on_exportSelectedConnBtn_clicked()
 
 void GroupManager::exportConnectionFilter(CONFIGROOT &root)
 {
-    root.remove("api");
+    root.remove("metrics");
     root.remove("stats");
-    auto inbounds = root["inbounds"].toArray();
-    for (auto iter = inbounds.begin(); iter != inbounds.end();)
-    {
-        auto obj = iter->toObject();
-        if (obj["tag"] == API_TAG_INBOUND)
-            iter = inbounds.erase(iter);
-        iter++;
-    }
-    root["inbounds"] = inbounds;
 }
 
 #undef GET_SELECTED_CONNECTION_IDS

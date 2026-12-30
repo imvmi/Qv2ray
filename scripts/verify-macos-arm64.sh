@@ -8,8 +8,10 @@ WORK_DIR=$(mktemp -d)
 MOUNT_DIR="$WORK_DIR/mount"
 APP="$WORK_DIR/qv2ray.app"
 APP_PID=
+CORE_PID=
 cleanup() {
     [[ -z "$APP_PID" ]] || kill -9 "$APP_PID" 2>/dev/null || true
+    [[ -z "$CORE_PID" ]] || kill -9 "$CORE_PID" 2>/dev/null || true
     hdiutil detach "$MOUNT_DIR" -quiet 2>/dev/null || true
     rm -rf "$WORK_DIR"
 }
@@ -59,6 +61,28 @@ cat >"$WORK_DIR/core.json" <<'JSON'
 }
 JSON
 env -i XRAY_LOCATION_ASSET="$CORE" "$CORE/xray" run -test -config "$WORK_DIR/core.json"
+
+echo "== Traffic statistics"
+# The same settings as in RouteHandler.cpp. Qv2ray reads the counters like this, see APIBackend.cpp.
+cat >"$WORK_DIR/stats.json" <<'JSON'
+{
+  "inbounds": [{ "listen": "127.0.0.1", "port": 18889, "protocol": "http", "tag": "in" }],
+  "outbounds": [{ "protocol": "freedom", "tag": "DIRECT" }],
+  "stats": {},
+  "metrics": { "tag": "QV2RAY_API", "listen": "127.0.0.1:18890" },
+  "policy": { "system": { "statsInboundUplink": true, "statsInboundDownlink": true, "statsOutboundUplink": true, "statsOutboundDownlink": true } }
+}
+JSON
+"$CORE/xray" run -config "$WORK_DIR/stats.json" &
+CORE_PID=$!
+sleep 3
+# Any request creates traffic, so let the core fetch its own counters through its proxy.
+curl -sf -o /dev/null --noproxy '' -x http://127.0.0.1:18889 http://127.0.0.1:18890/debug/vars || fail "the core doesn't serve statistics"
+sleep 1
+curl -sf --noproxy 127.0.0.1 http://127.0.0.1:18890/debug/vars | jq -e '.stats | .inbound.in, .outbound.DIRECT | .uplink > 0 and .downlink > 0' ||
+    fail "the core doesn't count traffic"
+kill "$CORE_PID"
+CORE_PID=
 
 echo "== Start"
 mkdir "$WORK_DIR/config"
