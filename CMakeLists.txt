@@ -25,9 +25,10 @@ add_definitions(-DQV2RAY_VERSION_BUGFIX=${CPACK_PACKAGE_VERSION_PATCH})
 add_definitions(-DQV2RAY_VERSION_BUILD=${QV2RAY_BUILD_VERSION})
 add_definitions(-DQV2RAY_VERSION_STRING="${QV2RAY_VERSION_STRING}")
 
-# The bundled libuv asks for a policy version that CMake 4 has removed.
+# The bundled libuv and plugin interface ask for policy versions that CMake 4 has removed.
+# Use the same version as this file, CMake also warns about anything below 3.10.
 if(NOT DEFINED CMAKE_POLICY_VERSION_MINIMUM)
-    set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+    set(CMAKE_POLICY_VERSION_MINIMUM 3.10)
 endif()
 
 # Tweaks and other defaults
