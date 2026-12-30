@@ -10,10 +10,7 @@ namespace Qv2ray::core::connection
 {
     namespace serialization::vmess_new
     {
-        const static QStringList NetworkType{ "tcp", "http", "ws", "kcp", "quic", "grpc" };
-        const static QStringList QuicSecurityTypes{ "none", "aes-128-gcm", "chacha20-poly1305" };
-        const static QStringList QuicKcpHeaderTypes{ "none", "srtp", "utp", "wechat-video", "dtls", "wireguard" };
-        const static QStringList FalseTypes{ "false", "False", "No", "Off", "0" };
+        const static QStringList NetworkType{ "tcp", "ws", "kcp", "grpc", "httpupgrade", "xhttp" };
 
         CONFIGROOT Deserialize(const QString &vmessStr, QString *alias, QString *errMessage)
         {
@@ -46,6 +43,11 @@ namespace Qv2ray::core::connection
                     else
                         net = _protocol;
                 }
+                if (IsRemovedTransport(net))
+                {
+                    *errMessage = QObject::tr("Xray no longer supports the \"%1\" transport").arg(net);
+                    return default;
+                }
                 if (!NetworkType.contains(net))
                 {
                     *errMessage = QObject::tr("Invalid streamSettings protocol: ") + net;
@@ -75,7 +77,7 @@ namespace Qv2ray::core::connection
                 server.users.first().security = "auto";
             }
 
-            const static auto getQueryValue = [&query](const QString &key, const QString &defaultValue) {
+            const auto getQueryValue = [&query](const QString &key, const QString &defaultValue) {
                 if (query.hasQueryItem(key))
                     return query.queryItemValue(key, QUrl::FullyDecoded);
                 else
@@ -89,11 +91,6 @@ namespace Qv2ray::core::connection
                 {
                     stream.tcpSettings.header.type = getQueryValue("type", "none");
                 }
-                else if (net == "http")
-                {
-                    stream.httpSettings.host.append(getQueryValue("host", ""));
-                    stream.httpSettings.path = getQueryValue("path", "/");
-                }
                 else if (net == "ws")
                 {
                     stream.wsSettings.headers["Host"] = getQueryValue("host", "");
@@ -104,15 +101,20 @@ namespace Qv2ray::core::connection
                     stream.kcpSettings.seed = getQueryValue("seed", "");
                     stream.kcpSettings.header.type = getQueryValue("type", "none");
                 }
-                else if (net == "quic")
-                {
-                    stream.quicSettings.security = getQueryValue("security", "none");
-                    stream.quicSettings.key = getQueryValue("key", "");
-                    stream.quicSettings.header.type = getQueryValue("type", "none");
-                }
                 else if (net == "grpc")
                 {
                     stream.grpcSettings.serviceName = getQueryValue("serviceName", "");
+                }
+                else if (net == "httpupgrade")
+                {
+                    stream.httpupgradeSettings.host = getQueryValue("host", "");
+                    stream.httpupgradeSettings.path = getQueryValue("path", "/");
+                }
+                else if (net == "xhttp")
+                {
+                    stream.xhttpSettings.host = getQueryValue("host", "");
+                    stream.xhttpSettings.path = getQueryValue("path", "/");
+                    stream.xhttpSettings.mode = getQueryValue("mode", "auto");
                 }
                 else
                 {
@@ -123,7 +125,6 @@ namespace Qv2ray::core::connection
 #undef default
             if (tls)
             {
-                stream.tlsSettings.allowInsecure = !FalseTypes.contains(getQueryValue("allowInsecure", "false"));
                 stream.tlsSettings.serverName = getQueryValue("tlsServerName", "");
             }
             CONFIGROOT root;
@@ -141,66 +142,59 @@ namespace Qv2ray::core::connection
         {
             if (server.users.empty())
                 return QObject::tr("(Empty Users)");
+            // This format can't describe REALITY.
+            if (stream.security != "tls" && stream.security != "none" && !stream.security.isEmpty())
+                return {};
+            const auto network = NormalizeTransportName(stream.network);
             QUrl url;
             QUrlQuery query;
             url.setFragment(alias, QUrl::StrictMode);
 
-            if (stream.network == "tcp")
+            if (network == "tcp")
             {
                 if (!stream.tcpSettings.header.type.isEmpty() && stream.tcpSettings.header.type != "none")
                     query.addQueryItem("type", stream.tcpSettings.header.type);
             }
-            else if (stream.network == "http")
-            {
-                if (!stream.httpSettings.host.isEmpty())
-                    query.addQueryItem("host", stream.httpSettings.host.first());
-                query.addQueryItem("path", stream.httpSettings.path.isEmpty() ? "/" : stream.httpSettings.path);
-            }
-            else if (stream.network == "ws")
+            else if (network == "ws")
             {
                 if (stream.wsSettings.headers.contains("Host") && !stream.wsSettings.headers["Host"].isEmpty())
                     query.addQueryItem("host", stream.wsSettings.headers["Host"]);
                 if (!stream.wsSettings.path.isEmpty() && stream.wsSettings.path != "/")
                     query.addQueryItem("path", stream.wsSettings.path);
             }
-            else if (stream.network == "kcp")
+            else if (network == "kcp")
             {
                 if (!stream.kcpSettings.seed.isEmpty() && stream.kcpSettings.seed != "")
                     query.addQueryItem("seed", stream.kcpSettings.seed);
                 if (!stream.kcpSettings.header.type.isEmpty() && stream.kcpSettings.header.type != "none")
                     query.addQueryItem("type", stream.kcpSettings.header.type);
             }
-            else if (stream.network == "quic")
-            {
-                if (!stream.quicSettings.security.isEmpty() && stream.quicSettings.security != "none")
-                    query.addQueryItem("security", stream.quicSettings.security);
-                if (!stream.quicSettings.key.isEmpty())
-                    query.addQueryItem("key", stream.quicSettings.key);
-                if (!stream.quicSettings.header.type.isEmpty() && stream.quicSettings.header.type != "none")
-                    query.addQueryItem("headers", stream.quicSettings.header.type);
-            }
-            else if (stream.network == "grpc")
+            else if (network == "grpc")
             {
                 if (!stream.grpcSettings.serviceName.isEmpty())
                     query.addQueryItem("serviceName", stream.grpcSettings.serviceName);
+            }
+            else if (network == "httpupgrade")
+            {
+                query.addQueryItem("host", stream.httpupgradeSettings.host);
+                query.addQueryItem("path", stream.httpupgradeSettings.path);
+            }
+            else if (network == "xhttp")
+            {
+                query.addQueryItem("host", stream.xhttpSettings.host);
+                query.addQueryItem("path", stream.xhttpSettings.path);
+                query.addQueryItem("mode", stream.xhttpSettings.mode);
             }
             else
             {
                 return {};
             }
-            bool hasTLS = stream.security == "tls" || stream.security == "xtls";
-            auto protocol = stream.network;
-            if (hasTLS)
-                protocol += "+tls";
+            auto protocol = network;
             if (stream.security == "tls")
             {
+                protocol += "+tls";
                 if (!stream.tlsSettings.serverName.isEmpty())
                     query.addQueryItem("tlsServerName", stream.tlsSettings.serverName);
-            }
-            else if (stream.security == "xtls")
-            {
-                if (!stream.xtlsSettings.serverName.isEmpty())
-                    query.addQueryItem("tlsServerName", stream.xtlsSettings.serverName);
             }
             url.setPath("/");
             url.setScheme("vmess");

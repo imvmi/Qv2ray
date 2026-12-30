@@ -13,6 +13,11 @@ namespace Qv2ray::core::connection
         // From https://github.com/2dust/v2rayN/wiki/分享链接格式说明(ver-2)
         const QString Serialize(const StreamSettingsObject &transfer, const VMessServerObject &server, const QString &alias)
         {
+            const auto network = NormalizeTransportName(transfer.network);
+            // This format can't describe REALITY.
+            if (IsRemovedTransport(network) || (transfer.security != "tls" && transfer.security != "none" && !transfer.security.isEmpty()))
+                return {};
+
             QJsonObject vmessUriRoot;
             // Constant
             vmessUriRoot["v"] = 2;
@@ -23,32 +28,25 @@ namespace Qv2ray::core::connection
             vmessUriRoot["aid"] = server.users.front().alterId;
             const auto scy = server.users.front().security;
             vmessUriRoot["scy"] = (scy == "aes-128-gcm" || scy == "chacha20-poly1305" || scy == "none" || scy == "zero") ? scy : "auto";
-            vmessUriRoot["net"] = transfer.network == "http" ? "h2" : transfer.network;
-            vmessUriRoot["tls"] = (transfer.security == "tls" || transfer.security == "xtls") ? "tls" : "none";
+            vmessUriRoot["net"] = network;
+            vmessUriRoot["tls"] = transfer.security == "tls" ? "tls" : "none";
             if (transfer.security == "tls")
             {
                 vmessUriRoot["sni"] = transfer.tlsSettings.serverName;
-            }
-            else if (transfer.security == "xtls")
-            {
-                vmessUriRoot["sni"] = transfer.xtlsSettings.serverName;
+                vmessUriRoot["alpn"] = transfer.tlsSettings.alpn.join(",");
+                vmessUriRoot["fp"] = transfer.tlsSettings.fingerprint;
             }
 
-            if (transfer.network == "tcp")
+            if (network == "tcp")
             {
                 vmessUriRoot["type"] = transfer.tcpSettings.header.type;
             }
-            else if (transfer.network == "kcp")
+            else if (network == "kcp")
             {
                 vmessUriRoot["type"] = transfer.kcpSettings.header.type;
+                vmessUriRoot["path"] = transfer.kcpSettings.seed;
             }
-            else if (transfer.network == "quic")
-            {
-                vmessUriRoot["type"] = transfer.quicSettings.header.type;
-                vmessUriRoot["host"] = transfer.quicSettings.security;
-                vmessUriRoot["path"] = transfer.quicSettings.key;
-            }
-            else if (transfer.network == "ws")
+            else if (network == "ws")
             {
                 auto x = transfer.wsSettings.headers;
                 auto host = x.contains("host");
@@ -58,13 +56,21 @@ namespace Qv2ray::core::connection
                 vmessUriRoot["host"] = realHost;
                 vmessUriRoot["path"] = transfer.wsSettings.path;
             }
-            else if (transfer.network == "h2" || transfer.network == "http")
+            else if (network == "httpupgrade")
             {
-                vmessUriRoot["host"] = transfer.httpSettings.host.join(",");
-                vmessUriRoot["path"] = transfer.httpSettings.path;
+                vmessUriRoot["host"] = transfer.httpupgradeSettings.host;
+                vmessUriRoot["path"] = transfer.httpupgradeSettings.path;
             }
-            else if (transfer.network == "grpc")
+            else if (network == "xhttp")
             {
+                vmessUriRoot["type"] = transfer.xhttpSettings.mode;
+                vmessUriRoot["host"] = transfer.xhttpSettings.host;
+                vmessUriRoot["path"] = transfer.xhttpSettings.path;
+            }
+            else if (network == "grpc")
+            {
+                vmessUriRoot["type"] = transfer.grpcSettings.multiMode ? "multi" : "gun";
+                vmessUriRoot["host"] = transfer.grpcSettings.authority;
                 vmessUriRoot["path"] = transfer.grpcSettings.serviceName;
             }
 
@@ -178,6 +184,12 @@ namespace Qv2ray::core::connection
                 }
             }
 
+            if (const auto network = NormalizeTransportName(vmessConf["net"].toString()); IsRemovedTransport(network))
+            {
+                *errMessage = QObject::tr("Xray no longer supports the \"%1\" transport").arg(network);
+                return default;
+            }
+
             // Strict check of VMess protocol, to check if the specified value
             // is in the correct range.
             //
@@ -197,35 +209,27 @@ namespace Qv2ray::core::connection
                                            << "none"                                                                                    //
                                            << "zero");                                                                                  //
                                                                                                                                         //
-                __vmess_checker__func(type, << "none"                                                                                   //
-                                            << "http"                                                                                   //
-                                            << "srtp"                                                                                   //
-                                            << "utp"                                                                                    //
-                                            << "wechat-video");                                                                         //
-                                                                                                                                        //
-                __vmess_checker__func(net, << "tcp"                                                                                     //
-                                           << "http"                                                                                    //
-                                           << "h2"                                                                                      //
-                                           << "ws"                                                                                      //
-                                           << "kcp"                                                                                     //
-                                           << "quic"                                                                                    //
-                                           << "grpc");                                                                                  //
-                                                                                                                                        //
+                net = NormalizeTransportName(vmessConf["net"].toString());
+                if (!QStringList{ "tcp", "ws", "kcp", "grpc", "httpupgrade", "xhttp" }.contains(net))
+                    net = "tcp";
+
+                // The meaning of "type" depends on the transport.
+                type = vmessConf["type"].toString();
+                const static QMap<QString, QStringList> allowedTypes{
+                    { "tcp", { "none", "http" } },
+                    { "kcp", { "none", "srtp", "utp", "wechat-video", "dtls", "wireguard" } },
+                    { "grpc", { "gun", "multi" } },
+                    { "xhttp", { "auto", "packet-up", "stream-up", "stream-one" } },
+                };
+                if (const auto types = allowedTypes.value(net, { "none" }); !types.contains(type))
+                    type = types.first();
+
                 __vmess_checker__func(tls, << "none"                                                                                    //
                                            << "tls");                                                                                   //
                                                                                                                                         //
-                path = vmessConf.contains("path") ? vmessConf["path"].toVariant().toString() : (net == "quic" ? "" : "/");
-                host = vmessConf.contains("host") ? vmessConf["host"].toVariant().toString() : (net == "quic" ? "none" : "");
-            }
-
-            // Respect connection type rather than obfs type
-            if (QStringList{ "srtp", "utp", "wechat-video" }.contains(type)) //
-            {                                                                //
-                if (net != "quic" && net != "kcp")                           //
-                {                                                            //
-                    LOG("Reset obfs settings from " + type + " to none");    //
-                    type = "none";                                           //
-                }                                                            //
+                path = vmessConf.contains("path") ? vmessConf["path"].toVariant().toString() : (net == "kcp" ? "" : "/");
+                host = vmessConf["host"].toVariant().toString();
+                sni = vmessConf["sni"].toString();
             }
 
             port = vmessConf["port"].toVariant().toInt();
@@ -252,19 +256,6 @@ namespace Qv2ray::core::connection
             {
                 streaming.tcpSettings.header.type = type;
             }
-            else if (net == "http" || net == "h2")
-            {
-                // Fill hosts for HTTP
-                for (const auto &_host : host.split(','))
-                {
-                    if (!_host.isEmpty())
-                    {
-                        streaming.httpSettings.host << _host.trimmed();
-                    }
-                }
-
-                streaming.httpSettings.path = path;
-            }
             else if (net == "ws")
             {
                 if (!host.isEmpty())
@@ -274,16 +265,25 @@ namespace Qv2ray::core::connection
             else if (net == "kcp")
             {
                 streaming.kcpSettings.header.type = type;
-            }
-            else if (net == "quic")
-            {
-                streaming.quicSettings.security = host;
-                streaming.quicSettings.header.type = type;
-                streaming.quicSettings.key = path;
+                // Some generators always write a path.
+                streaming.kcpSettings.seed = path == "/" ? "" : path;
             }
             else if (net == "grpc")
             {
                 streaming.grpcSettings.serviceName = path;
+                streaming.grpcSettings.authority = host;
+                streaming.grpcSettings.multiMode = type == "multi";
+            }
+            else if (net == "httpupgrade")
+            {
+                streaming.httpupgradeSettings.host = host;
+                streaming.httpupgradeSettings.path = path;
+            }
+            else if (net == "xhttp")
+            {
+                streaming.xhttpSettings.host = host;
+                streaming.xhttpSettings.path = path;
+                streaming.xhttpSettings.mode = type;
             }
 
             streaming.security = tls;
@@ -292,13 +292,13 @@ namespace Qv2ray::core::connection
                 if (sni.isEmpty() && !host.isEmpty())
                     sni = host;
                 streaming.tlsSettings.serverName = sni;
-                streaming.tlsSettings.allowInsecure = false;
+                streaming.tlsSettings.fingerprint = vmessConf["fp"].toString();
+                for (const auto &alpn : vmessConf["alpn"].toString().split(","))
+                    if (!alpn.trimmed().isEmpty())
+                        streaming.tlsSettings.alpn << alpn.trimmed();
             }
             //
             // Network type
-            // NOTE(DuckSoft): Damn vmess:// just don't write 'http' properly
-            if (net == "h2")
-                net = "http";
             streaming.network = net;
             //
             // VMess root config

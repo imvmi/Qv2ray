@@ -17,7 +17,7 @@ OutboundEditor::OutboundEditor(QWidget *parent) : QDialog(parent), tag(OUTBOUND_
     setupUi(this);
     //
     streamSettingsWidget = new StreamSettingsWidget(this);
-    streamSettingsWidget->SetStreamObject({});
+    streamSettingsWidget->SetStreamSettings({});
     transportFrame->addWidget(streamSettingsWidget);
     //
     for (const auto &name : PluginHost->UsablePlugins())
@@ -83,7 +83,7 @@ QString OutboundEditor::GetFriendlyName()
 OUTBOUND OutboundEditor::generateConnectionJson()
 {
     OUTBOUNDSETTING settings;
-    auto streaming = streamSettingsWidget->GetStreamSettings().toJson();
+    auto streaming = streamSettingsWidget->GetStreamSettings();
     bool processed = false;
     for (const auto &[protocol, widget] : pluginWidgets.toStdMap())
     {
@@ -116,7 +116,7 @@ void OutboundEditor::reloadGUI()
     outboundType = originalConfig["protocol"].toString("vmess");
     muxConfig = originalConfig.contains("mux") ? originalConfig["mux"].toObject() : QJsonObject{};
     useForwardProxy = originalConfig[QV2RAY_USE_FPROXY_KEY].toBool(false);
-    streamSettingsWidget->SetStreamObject(StreamSettingsObject::fromJson(originalConfig["streamSettings"].toObject()));
+    streamSettingsWidget->SetStreamSettings(originalConfig["streamSettings"].toObject());
     //
     useFPCB->setChecked(useForwardProxy);
     muxEnabledCB->setChecked(muxConfig["enabled"].toBool());

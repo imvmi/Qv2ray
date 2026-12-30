@@ -2,6 +2,7 @@
 
 #include "APIBackend.hpp"
 #include "core/connection/ConnectionIO.hpp"
+#include "core/connection/Generation.hpp"
 #include "utils/QvHelpers.hpp"
 
 #include <QProcess>
@@ -230,7 +231,9 @@ namespace Qv2ray::core::kernel
             return tr("Invalid V2Ray Instance Status.");
         }
 
-        const auto json = JsonToString(root);
+        auto coreConfig = root;
+        XrayCompatibilityFilter(coreConfig);
+        const auto json = JsonToString(coreConfig);
         StringToFile(json, QV2RAY_GENERATED_FILE_PATH);
         //
         auto filePath = QV2RAY_GENERATED_FILE_PATH;

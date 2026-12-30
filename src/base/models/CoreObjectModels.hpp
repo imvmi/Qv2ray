@@ -242,41 +242,32 @@ namespace Qv2ray::base::objects
         };
         //
         //
-        struct HttpObject
+        struct XHTTPObject
         {
-            QList<QString> host;
+            QString host;
             QString path = "/";
-            QString method = "PUT";
-            QMap<QString, QList<QString>> headers;
-            JSONSTRUCT_COMPARE(HttpObject, host, path, method, headers)
-            JSONSTRUCT_REGISTER(HttpObject, F(host, path, method, headers))
+            QString mode = "auto";
+            JSONSTRUCT_COMPARE(XHTTPObject, host, path, mode)
+            JSONSTRUCT_REGISTER(XHTTPObject, F(host, path, mode))
         };
         //
         //
-        struct DomainSocketObject
+        struct HTTPUpgradeObject
         {
+            QString host;
             QString path = "/";
-            JSONSTRUCT_COMPARE(DomainSocketObject, path)
-            JSONSTRUCT_REGISTER(DomainSocketObject, F(path))
-        };
-        //
-        //
-        struct QuicObject
-        {
-            QString security = "none";
-            QString key;
-            ObfsHeaderObject header;
-            JSONSTRUCT_COMPARE(QuicObject, security, key, header)
-            JSONSTRUCT_REGISTER(QuicObject, F(security, key, header))
+            JSONSTRUCT_COMPARE(HTTPUpgradeObject, host, path)
+            JSONSTRUCT_REGISTER(HTTPUpgradeObject, F(host, path))
         };
         //
         //
         struct gRPCObject
         {
             QString serviceName;
+            QString authority;
             bool multiMode = false;
-            JSONSTRUCT_COMPARE(gRPCObject, serviceName, multiMode)
-            JSONSTRUCT_REGISTER(gRPCObject, F(serviceName, multiMode))
+            JSONSTRUCT_COMPARE(gRPCObject, serviceName, authority, multiMode)
+            JSONSTRUCT_REGISTER(gRPCObject, F(serviceName, authority, multiMode))
         };
 
         //
@@ -307,29 +298,32 @@ namespace Qv2ray::base::objects
         struct TLSObject
         {
             QString serverName;
-            bool allowInsecure = false;
+            QString fingerprint;
+            QList<QString> alpn;
+            // Comma separated lists.
+            QString pinnedPeerCertSha256;
+            QString verifyPeerCertByName;
+            QString echConfigList;
             bool enableSessionResumption = false;
             bool disableSystemRoot = false;
-            QList<QString> alpn;
-            QList<QString> pinnedPeerCertificateChainSha256;
             QList<CertificateObject> certificates;
-            JSONSTRUCT_COMPARE(TLSObject, serverName, allowInsecure, enableSessionResumption, disableSystemRoot, alpn,
-                               pinnedPeerCertificateChainSha256, certificates)
-            JSONSTRUCT_REGISTER(TLSObject, F(serverName, allowInsecure, enableSessionResumption, disableSystemRoot, alpn,
-                                             pinnedPeerCertificateChainSha256, certificates))
+            JSONSTRUCT_COMPARE(TLSObject, serverName, fingerprint, alpn, pinnedPeerCertSha256, verifyPeerCertByName, echConfigList,
+                               enableSessionResumption, disableSystemRoot, certificates)
+            JSONSTRUCT_REGISTER(TLSObject, F(serverName, fingerprint, alpn, pinnedPeerCertSha256, verifyPeerCertByName, echConfigList),
+                                F(enableSessionResumption, disableSystemRoot, certificates))
         };
         //
         //
-        struct XTLSObject
+        struct REALITYObject
         {
             QString serverName;
-            bool allowInsecure = false;
-            bool enableSessionResumption = false;
-            bool disableSystemRoot = false;
-            QList<QString> alpn;
-            QList<CertificateObject> certificates;
-            JSONSTRUCT_COMPARE(XTLSObject, serverName, allowInsecure, enableSessionResumption, disableSystemRoot, alpn, certificates)
-            JSONSTRUCT_REGISTER(XTLSObject, F(serverName, allowInsecure, enableSessionResumption, disableSystemRoot, alpn, certificates))
+            QString fingerprint;
+            QString publicKey;
+            QString shortId;
+            QString spiderX;
+            QString mldsa65Verify;
+            JSONSTRUCT_COMPARE(REALITYObject, serverName, fingerprint, publicKey, shortId, spiderX, mldsa65Verify)
+            JSONSTRUCT_REGISTER(REALITYObject, F(serverName, fingerprint, publicKey, shortId, spiderX, mldsa65Verify))
         };
     } // namespace transfer
     //
@@ -340,19 +334,41 @@ namespace Qv2ray::base::objects
         QString security = "none";
         transfer::SockoptObject sockopt;
         transfer::TLSObject tlsSettings;
-        transfer::XTLSObject xtlsSettings;
+        transfer::REALITYObject realitySettings;
         transfer::TCPObject tcpSettings;
         transfer::KCPObject kcpSettings;
         transfer::WebSocketObject wsSettings;
-        transfer::HttpObject httpSettings;
-        transfer::DomainSocketObject dsSettings;
-        transfer::QuicObject quicSettings;
+        transfer::XHTTPObject xhttpSettings;
+        transfer::HTTPUpgradeObject httpupgradeSettings;
         transfer::gRPCObject grpcSettings;
         JSONSTRUCT_COMPARE(StreamSettingsObject, network, security, sockopt, //
-                           tcpSettings, tlsSettings, xtlsSettings, kcpSettings, wsSettings, httpSettings, dsSettings, quicSettings, grpcSettings)
+                           tcpSettings, tlsSettings, realitySettings, kcpSettings, wsSettings, xhttpSettings, httpupgradeSettings, grpcSettings)
         JSONSTRUCT_REGISTER(StreamSettingsObject, F(network, security, sockopt),
-                            F(tcpSettings, tlsSettings, xtlsSettings, kcpSettings, wsSettings, httpSettings, dsSettings, quicSettings, grpcSettings))
+                            F(tcpSettings, tlsSettings, realitySettings, kcpSettings, wsSettings, xhttpSettings, httpupgradeSettings, grpcSettings))
     };
+
+    // Xray accepts several names for the same transport.
+    inline QString NormalizeTransportName(const QString &network)
+    {
+        const auto name = network.toLower();
+        if (name.isEmpty() || name == "raw")
+            return "tcp";
+        if (name == "splithttp")
+            return "xhttp";
+        if (name == "websocket")
+            return "ws";
+        if (name == "mkcp")
+            return "kcp";
+        if (name == "h2" || name == "h3")
+            return "http";
+        return name;
+    }
+
+    // Transports which existed in V2Ray but which Xray refuses to load.
+    inline bool IsRemovedTransport(const QString &network)
+    {
+        return QList<QString>{ "http", "quic", "domainsocket" }.contains(NormalizeTransportName(network));
+    }
 
     struct FakeDNSObject
     {

@@ -56,7 +56,10 @@ namespace Qv2ray::core::connection::generation
         void RemoveEmptyMuxFilter(CONFIGROOT &root);
         void DNSInterceptFilter(CONFIGROOT &root, const bool have_tproxy, const bool have_tproxy_v6, const bool have_socks);
         void BypassBTFilter(CONFIGROOT &root);
-        void mKCPSeedFilter(CONFIGROOT &root);
+        // Rewrite what Qv2ray stores into the form which current Xray versions accept.
+        void XrayCompatibilityFilter(CONFIGROOT &root);
+        // The reverse for the server settings: Qv2ray stores and edits the nested form.
+        void NestServerSettingsFilter(CONFIGROOT &root);
         void FillupTagsFilter(CONFIGROOT &root, const QString &subKey);
     } // namespace filters
 

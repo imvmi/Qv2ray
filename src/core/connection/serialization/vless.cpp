@@ -70,121 +70,133 @@ namespace Qv2ray::core::connection
             // parse query
             QUrlQuery query(url.query());
 
+            const auto getValue = [&query](const QString &key, const QString &defaultValue = "") {
+                const auto value = query.queryItemValue(key, QUrl::FullyDecoded);
+                return value.isEmpty() ? defaultValue : value;
+            };
+            // Set a value only when the link contains it.
+            const auto setIfPresent = [&](const QString &key, const QString &object, const QString &field) {
+                if (const auto value = getValue(key); !value.isEmpty())
+                    QJsonIO::SetValue(stream, value, { object, field });
+            };
+            const auto setJsonIfPresent = [&](const QString &key, const auto &setter) {
+                const auto value = getValue(key);
+                if (value.isEmpty())
+                    return true;
+                const auto json = JsonFromString(value);
+                if (json.isEmpty())
+                    return false;
+                setter(json);
+                return true;
+            };
+
             // handle type
-            const auto hasType = query.hasQueryItem("type");
-            const auto type = hasType ? query.queryItemValue("type") : "tcp";
+            const auto type = NormalizeTransportName(getValue("type", "tcp"));
+            if (IsRemovedTransport(type))
+            {
+                *errMessage = QObject::tr("Xray no longer supports the \"%1\" transport").arg(type);
+                return CONFIGROOT();
+            }
             if (type != "tcp")
                 QJsonIO::SetValue(stream, type, "network");
 
             // handle encryption
-            const auto hasEncryption = query.hasQueryItem("encryption");
-            const auto encryption = hasEncryption ? query.queryItemValue("encryption") : "none";
-            QJsonIO::SetValue(outbound, encryption, { "settings", "vnext", 0, "users", 0, "encryption" });
+            QJsonIO::SetValue(outbound, getValue("encryption", "none"), { "settings", "vnext", 0, "users", 0, "encryption" });
+
+            // handle flow
+            const auto flow = getValue("flow");
+            const auto security = getValue("security", "none");
+            if (security == "xtls" || (!flow.isEmpty() && !flow.startsWith("xtls-rprx-vision")))
+            {
+                *errMessage = QObject::tr("Xray no longer supports legacy XTLS");
+                return CONFIGROOT();
+            }
+            if (!flow.isEmpty())
+                QJsonIO::SetValue(outbound, flow, { "settings", "vnext", 0, "users", 0, "flow" });
 
             // type-wise settings
-            if (type == "kcp")
+            if (type == "tcp")
             {
-                const auto hasSeed = query.hasQueryItem("seed");
-                if (hasSeed)
-                    QJsonIO::SetValue(stream, query.queryItemValue("seed"), { "kcpSettings", "seed" });
-
-                const auto hasHeaderType = query.hasQueryItem("headerType");
-                const auto headerType = hasHeaderType ? query.queryItemValue("headerType") : "none";
+                if (getValue("headerType", "none") == "http")
+                {
+                    QJsonIO::SetValue(stream, "http", { "tcpSettings", "header", "type" });
+                    const auto paths = QJsonArray::fromStringList(getValue("path", "/").split(","));
+                    QJsonIO::SetValue(stream, paths, { "tcpSettings", "header", "request", "path" });
+                    if (const auto hosts = getValue("host"); !hosts.isEmpty())
+                        QJsonIO::SetValue(stream, QJsonArray::fromStringList(hosts.split(",")),
+                                          { "tcpSettings", "header", "request", "headers", "Host" });
+                }
+            }
+            else if (type == "kcp")
+            {
+                setIfPresent("seed", "kcpSettings", "seed");
+                const auto headerType = getValue("headerType", "none");
                 if (headerType != "none")
                     QJsonIO::SetValue(stream, headerType, { "kcpSettings", "header", "type" });
             }
-            else if (type == "http")
-            {
-                const auto hasPath = query.hasQueryItem("path");
-                const auto path = hasPath ? QUrl::fromPercentEncoding(query.queryItemValue("path").toUtf8()) : "/";
-                if (path != "/")
-                    QJsonIO::SetValue(stream, path, { "httpSettings", "path" });
-
-                const auto hasHost = query.hasQueryItem("host");
-                if (hasHost)
-                {
-                    const auto hosts = QJsonArray::fromStringList(query.queryItemValue("host").split(","));
-                    QJsonIO::SetValue(stream, hosts, { "httpSettings", "host" });
-                }
-            }
             else if (type == "ws")
             {
-                const auto hasPath = query.hasQueryItem("path");
-                const auto path = hasPath ? QUrl::fromPercentEncoding(query.queryItemValue("path").toUtf8()) : "/";
-                if (path != "/")
-                    QJsonIO::SetValue(stream, path, { "wsSettings", "path" });
-
-                const auto hasHost = query.hasQueryItem("host");
-                if (hasHost)
-                {
-                    QJsonIO::SetValue(stream, query.queryItemValue("host"), { "wsSettings", "headers", "Host" });
-                }
+                setIfPresent("path", "wsSettings", "path");
+                if (const auto host = getValue("host"); !host.isEmpty())
+                    QJsonIO::SetValue(stream, host, { "wsSettings", "headers", "Host" });
             }
-            else if (type == "quic")
+            else if (type == "httpupgrade")
             {
-                const auto hasQuicSecurity = query.hasQueryItem("quicSecurity");
-                if (hasQuicSecurity)
+                setIfPresent("path", "httpupgradeSettings", "path");
+                setIfPresent("host", "httpupgradeSettings", "host");
+            }
+            else if (type == "xhttp")
+            {
+                setIfPresent("path", "xhttpSettings", "path");
+                setIfPresent("host", "xhttpSettings", "host");
+                setIfPresent("mode", "xhttpSettings", "mode");
+                if (!setJsonIfPresent("extra", [&](const QJsonObject &json) { QJsonIO::SetValue(stream, json, { "xhttpSettings", "extra" }); }))
                 {
-                    const auto quicSecurity = query.queryItemValue("quicSecurity");
-                    QJsonIO::SetValue(stream, quicSecurity, { "quicSettings", "security" });
-
-                    if (quicSecurity != "none")
-                    {
-                        const auto key = query.queryItemValue("key");
-                        QJsonIO::SetValue(stream, key, { "quicSettings", "key" });
-                    }
-
-                    const auto hasHeaderType = query.hasQueryItem("headerType");
-                    const auto headerType = hasHeaderType ? query.queryItemValue("headerType") : "none";
-                    if (headerType != "none")
-                        QJsonIO::SetValue(stream, headerType, { "quicSettings", "header", "type" });
+                    *errMessage = QObject::tr("invalid JSON in \"%1\"").arg("extra");
+                    return CONFIGROOT();
                 }
             }
             else if (type == "grpc")
             {
-                const auto hasServiceName = query.hasQueryItem("serviceName");
-                if (hasServiceName)
-                {
-                    const auto serviceName = QUrl::fromPercentEncoding(query.queryItemValue("serviceName").toUtf8());
-                    QJsonIO::SetValue(stream, serviceName, { "grpcSettings", "serviceName" });
-                }
-
-                const auto hasMode = query.hasQueryItem("mode");
-                if (hasMode)
-                {
-                    const auto multiMode = QUrl::fromPercentEncoding(query.queryItemValue("mode").toUtf8()) == "multi";
-                    QJsonIO::SetValue(stream, multiMode, { "grpcSettings", "multiMode" });
-                }
+                setIfPresent("serviceName", "grpcSettings", "serviceName");
+                setIfPresent("authority", "grpcSettings", "authority");
+                if (getValue("mode") == "multi")
+                    QJsonIO::SetValue(stream, true, { "grpcSettings", "multiMode" });
             }
 
-            // tls-wise settings
-            const auto hasSecurity = query.hasQueryItem("security");
-            const auto security = hasSecurity ? query.queryItemValue("security") : "none";
-            const auto tlsKey = security == "xtls" ? "xtlsSettings" : "tlsSettings";
+            if (!setJsonIfPresent("fm", [&](const QJsonObject &json) { QJsonIO::SetValue(stream, json, "finalmask"); }))
+            {
+                *errMessage = QObject::tr("invalid JSON in \"%1\"").arg("fm");
+                return CONFIGROOT();
+            }
+
+            // security-wise settings
             if (security != "none")
-            {
                 QJsonIO::SetValue(stream, security, "security");
-            }
-            // sni
-            const auto hasSNI = query.hasQueryItem("sni");
-            if (hasSNI)
+
+            if (security == "reality")
             {
-                const auto sni = query.queryItemValue("sni");
-                QJsonIO::SetValue(stream, sni, { tlsKey, "serverName" });
+                if (getValue("pbk").isEmpty())
+                {
+                    *errMessage = QObject::tr("missing REALITY public key");
+                    return CONFIGROOT();
+                }
+                QJsonIO::SetValue(stream, getValue("fp", "chrome"), { "realitySettings", "fingerprint" });
+                setIfPresent("sni", "realitySettings", "serverName");
+                setIfPresent("pbk", "realitySettings", "publicKey");
+                setIfPresent("sid", "realitySettings", "shortId");
+                setIfPresent("spx", "realitySettings", "spiderX");
+                setIfPresent("pqv", "realitySettings", "mldsa65Verify");
             }
-            // alpn
-            const auto hasALPN = query.hasQueryItem("alpn");
-            if (hasALPN)
+            else if (security == "tls")
             {
-                const auto alpnRaw = QUrl::fromPercentEncoding(query.queryItemValue("alpn").toUtf8());
-                const auto alpnArray = QJsonArray::fromStringList(alpnRaw.split(","));
-                QJsonIO::SetValue(stream, alpnArray, { tlsKey, "alpn" });
-            }
-            // xtls-specific
-            if (security == "xtls")
-            {
-                const auto flow = query.queryItemValue("flow");
-                QJsonIO::SetValue(outbound, flow, { "settings", "vnext", 0, "users", 0, "flow" });
+                setIfPresent("sni", "tlsSettings", "serverName");
+                setIfPresent("fp", "tlsSettings", "fingerprint");
+                setIfPresent("pcs", "tlsSettings", "pinnedPeerCertSha256");
+                setIfPresent("vcn", "tlsSettings", "verifyPeerCertByName");
+                setIfPresent("ech", "tlsSettings", "echConfigList");
+                if (const auto alpn = getValue("alpn"); !alpn.isEmpty())
+                    QJsonIO::SetValue(stream, QJsonArray::fromStringList(alpn.split(",")), { "tlsSettings", "alpn" });
             }
 
             // assembling config

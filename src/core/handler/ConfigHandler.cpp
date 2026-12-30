@@ -546,7 +546,10 @@ namespace Qv2ray::core::handler
             QString __groupName = groupName;
             const auto connectionConfigMap = ConvertConfigFromString(link.trimmed(), &_alias, &errMessage, &__groupName);
             if (!errMessage.isEmpty())
-                LOG("Error: ", errMessage);
+            {
+                LOG("Skipped a link from the subscription: ", errMessage);
+                continue;
+            }
             _newConnections << connectionConfigMap;
         }
 

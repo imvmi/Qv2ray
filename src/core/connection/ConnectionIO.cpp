@@ -1,5 +1,6 @@
 #include "ConnectionIO.hpp"
 
+#include "Generation.hpp"
 #include "Serialization.hpp"
 #include "utils/QvHelpers.hpp"
 
@@ -19,6 +20,7 @@ namespace Qv2ray::core::connection::connectionIO
         root.remove("log");
         root.remove("api");
         root.remove("stats");
+        NestServerSettingsFilter(root);
         return root;
     }
 } // namespace Qv2ray::core::connection::connectionIO
