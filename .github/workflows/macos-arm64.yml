@@ -67,14 +67,21 @@ jobs:
         with:
           name: Qv2ray-macOS-arm64
       - run: ./scripts/verify-macos-arm64.sh Qv2ray.dmg
+        # A step that runs out of time fails the job. A job that does so only counts as cancelled.
+        timeout-minutes: 10
 
   release:
     name: Upload to the release
     needs: [build, verify]
+    # A failed start check blocks the upload. One that never got an arm64 Mac is cancelled and doesn't.
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.verify.result != 'failure' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - name: Warn if the start check did not run
+        if: needs.verify.result != 'success'
+        run: echo "::warning::GitHub had no free Apple Silicon Mac, so this DMG was uploaded without being started there. Try it on a Mac."
       - uses: actions/download-artifact@v6
         with:
           name: Qv2ray-macOS-arm64

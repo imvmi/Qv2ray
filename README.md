@@ -77,7 +77,7 @@ QT_ROOT_DIR=~/Qt/6.8.3/macos ./scripts/build-macos-arm64.sh
 
 ### CI
 
-[`macos-arm64.yml`](.github/workflows/macos-arm64.yml) 是唯一的工作流，只在创建标签时运行。它会构建 DMG，检查架构、依赖和签名，在 Apple 芯片机器上试着启动，全部通过后把 DMG 和 SHA-256 校验文件上传到标签对应的 Release。推送到分支或创建 PR 不会触发构建，合并前请在本地构建检查。
+[`macos-arm64.yml`](.github/workflows/macos-arm64.yml) 是唯一的工作流，只在创建标签时运行。它会构建 DMG，检查架构、依赖和签名，在 Apple 芯片机器上试着启动，然后把 DMG 和 SHA-256 校验文件上传到标签对应的 Release。任何一项检查失败都不会上传；如果 GitHub 没有空闲的 Apple 芯片机器，启动检查会被跳过，DMG 照常上传，并在运行页面给出警告。推送到分支或创建 PR 不会触发构建，合并前请在本地构建检查。
 
 ### 发布新版本
 
