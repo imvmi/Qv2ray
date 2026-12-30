@@ -43,16 +43,10 @@ namespace Qv2ray::base::config
 
     struct Qv2rayConfig_UI
     {
-#ifdef Q_OS_WIN
-        QString theme = "windowsvista";
-#elif defined(Q_OS_MACOS)
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
         QString theme = "macOS";
 #else
         QString theme = "macintosh";
-#endif
-#else
-        QString theme = "Fusion";
 #endif
         QString language = "en_US";
         QList<ConnectionGroupPair> recentConnections;
@@ -86,6 +80,7 @@ namespace Qv2ray::base::config
         bool enableAPI = true;
         int statsPort = 15490;
         //
+        // Only the macx paths are used, the others keep existing config files intact.
         QString v2CorePath_linux;
         QString v2AssetsPath_linux;
         QString v2CorePath_macx;
@@ -93,28 +88,14 @@ namespace Qv2ray::base::config
         QString v2CorePath_win;
         QString v2AssetsPath_win;
 
-#ifdef Q_OS_LINUX
-#define _VARNAME_VCOREPATH_ v2CorePath_linux
-#define _VARNAME_VASSETSPATH_ v2AssetsPath_linux
-#elif defined(Q_OS_MACOS)
-#define _VARNAME_VCOREPATH_ v2CorePath_macx
-#define _VARNAME_VASSETSPATH_ v2AssetsPath_macx
-#elif defined(Q_OS_WIN)
-#define _VARNAME_VCOREPATH_ v2CorePath_win
-#define _VARNAME_VASSETSPATH_ v2AssetsPath_win
-#endif
-
         inline const QString KernelPath(const QString &path = "")
         {
-            return path.isEmpty() ? _VARNAME_VCOREPATH_ : _VARNAME_VCOREPATH_ = path;
+            return path.isEmpty() ? v2CorePath_macx : v2CorePath_macx = path;
         }
         inline const QString AssetsPath(const QString &path = "")
         {
-            return path.isEmpty() ? _VARNAME_VASSETSPATH_ : _VARNAME_VASSETSPATH_ = path;
+            return path.isEmpty() ? v2AssetsPath_macx : v2AssetsPath_macx = path;
         }
-
-#undef _VARNAME_VCOREPATH_
-#undef _VARNAME_VASSETSPATH_
 
         JSONSTRUCT_COMPARE(Qv2rayConfig_Kernel, enableAPI, statsPort, //
                            v2CorePath_linux, v2AssetsPath_linux,      //

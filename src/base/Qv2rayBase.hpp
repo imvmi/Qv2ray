@@ -40,17 +40,7 @@ using namespace Qv2ray::base::objects::transfer;
 #define QV2RAY_CONFIG_DIR_SUFFIX "/"
 #endif
 
-#ifdef Q_OS_WIN
-#define QV2RAY_EXECUTABLE_SUFFIX ".exe"
-#else
-#define QV2RAY_EXECUTABLE_SUFFIX ""
-#endif
-
-#ifdef Q_OS_WIN
-#define QV2RAY_LIBRARY_SUFFIX ".dll"
-#else
 #define QV2RAY_LIBRARY_SUFFIX ".so"
-#endif
 
 // Get Configured Config Dir Path
 #define QV2RAY_CONFIG_DIR (QvCoreApplication->ConfigPath)
@@ -60,17 +50,11 @@ using namespace Qv2ray::base::objects::transfer;
 #define QV2RAY_CONFIG_FILE_EXTENSION ".qv2ray.json"
 #define QV2RAY_GENERATED_DIR (QV2RAY_CONFIG_DIR + "generated/")
 
-#if !defined(QV2RAY_DEFAULT_VCORE_PATH) && !defined(QV2RAY_DEFAULT_VASSETS_PATH) && defined(Q_OS_MACOS)
+#if !defined(QV2RAY_DEFAULT_VCORE_PATH) && !defined(QV2RAY_DEFAULT_VASSETS_PATH)
 // The core and its assets are inside the application bundle.
 #define QV2RAY_HAS_BUNDLED_VCORE
 #define QV2RAY_DEFAULT_VASSETS_PATH (QDir::cleanPath(QCoreApplication::applicationDirPath() + "/../Resources/vcore"))
 #define QV2RAY_DEFAULT_VCORE_PATH (QV2RAY_DEFAULT_VASSETS_PATH + "/xray")
-#elif !defined(QV2RAY_DEFAULT_VCORE_PATH) && !defined(QV2RAY_DEFAULT_VASSETS_PATH)
-#define QV2RAY_DEFAULT_VASSETS_PATH (QV2RAY_CONFIG_DIR + "vcore/")
-#define QV2RAY_DEFAULT_VCORE_PATH (QV2RAY_CONFIG_DIR + "vcore/v2ray" QV2RAY_EXECUTABLE_SUFFIX)
-#if !defined(QV2RAY_USE_V5_CORE)
-#define QV2RAY_DEFAULT_VCTL_PATH (QV2RAY_CONFIG_DIR + "vcore/v2ctl" QV2RAY_EXECUTABLE_SUFFIX)
-#endif
 #elif defined(QV2RAY_DEFAULT_VCORE_PATH) && defined(QV2RAY_DEFAULT_VASSETS_PATH)
 // ---- Using user-specified VCore and VAssets path
 #else

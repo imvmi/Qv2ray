@@ -51,21 +51,6 @@ bool Qv2rayPlatformApplication::Initialize()
         }
     }
 
-#ifdef Q_OS_WIN
-    const auto appPath = QDir::toNativeSeparators(applicationFilePath());
-    const auto regPath = "HKEY_CURRENT_USER\\Software\\Classes\\" + QV2RAY_URL_SCHEME;
-    QSettings reg(regPath, QSettings::NativeFormat);
-    reg.setValue("Default", "Qv2ray");
-    reg.setValue("URL Protocol", "");
-    reg.beginGroup("DefaultIcon");
-    reg.setValue("Default", QString("%1,1").arg(appPath));
-    reg.endGroup();
-    reg.beginGroup("shell");
-    reg.beginGroup("open");
-    reg.beginGroup("command");
-    reg.setValue("Default", appPath + " %1");
-#endif
-
     connect(this, &Qv2rayPlatformApplication::aboutToQuit, this, &Qv2rayPlatformApplication::quitInternal);
 #ifndef QV2RAY_NO_SINGLEAPPLICATON
     connect(this, &SingleApplication::receivedMessage, this, &Qv2rayPlatformApplication::onMessageReceived, Qt::QueuedConnection);
@@ -82,29 +67,6 @@ bool Qv2rayPlatformApplication::Initialize()
         SetExitReason(EXIT_SECONDARY_INSTANCE);
         return false;
     }
-#endif
-
-#ifdef QV2RAY_GUI
-#ifdef Q_OS_LINUX
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    setFallbackSessionManagementEnabled(false);
-#endif
-    connect(this, &QGuiApplication::commitDataRequest, [] {
-        RouteManager->SaveRoutes();
-        ConnectionManager->SaveConnectionConfig();
-        PluginHost->SavePluginSettings();
-        SaveGlobalSettings();
-    });
-#endif
-
-#ifdef Q_OS_WIN
-    SetCurrentDirectory(applicationDirPath().toStdWString().c_str());
-    // Set special font in Windows
-    QFont font;
-    font.setPointSize(9);
-    font.setFamily("Microsoft YaHei");
-    setFont(font);
-#endif
 #endif
 
     // Install a default translater. From the OS/DE
@@ -179,10 +141,8 @@ bool Qv2rayPlatformApplication::parseCommandLine(QString *errorMessage, bool *ca
     QStringList filteredArgs;
     for (const auto &arg : arguments())
     {
-#ifdef Q_OS_MACOS
         if (arg.contains("-psn"))
             continue;
-#endif
         filteredArgs << arg;
     }
     QCommandLineParser parser;

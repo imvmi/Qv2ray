@@ -2,15 +2,8 @@
 
 #include "base/Qv2rayBase.hpp"
 
-#include <QApplication>
-#include <QStyle>
-#ifdef Q_OS_LINUX
-#elif defined(Q_OS_WIN32)
-#include <QSettings>
-#elif defined(Q_OS_MAC)
 #include <CoreFoundation/CoreFoundation.h>
 #include <CoreServices/CoreServices.h>
-#endif
 
 namespace Qv2ray::components::darkmode
 {
@@ -18,10 +11,6 @@ namespace Qv2ray::components::darkmode
     // Copyright (C) 2020 KeePassXC Team <team@keepassxc.org>
     bool isDarkMode()
     {
-#if defined(Q_OS_WIN32)
-        QSettings settings(R"(HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize)", QSettings::NativeFormat);
-        return settings.value("AppsUseLightTheme", 1).toInt() == 0;
-#elif defined(Q_OS_MAC)
         bool isDark = false;
 
         CFStringRef uiStyleKey = CFSTR("AppleInterfaceStyle");
@@ -35,13 +24,6 @@ namespace Qv2ray::components::darkmode
         }
 
         return isDark;
-#endif
-
-        if (!qApp || !qApp->style())
-        {
-            return false;
-        }
-        return qApp->style()->standardPalette().color(QPalette::Window).toHsl().lightness() < 110;
     }
 
 } // namespace Qv2ray::components::darkmode

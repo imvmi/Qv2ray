@@ -1,28 +1,12 @@
 #include <QtGlobal>
 
-#ifdef QV2RAY_CLI
-#include "ui/cli/Qv2rayCliApplication.hpp"
-#endif
-
-#ifdef QV2RAY_GUI_QWIDGETS
 #include "ui/widgets/Qv2rayWidgetApplication.hpp"
-#endif
-
-#ifdef QV2RAY_GUI_QML
-#include "ui/qml/Qv2rayQMLApplication.hpp"
-#endif
 
 #include "utils/QvHelpers.hpp"
 
 #include <csignal>
 
-#ifndef Q_OS_WIN
 #include <unistd.h>
-#else
-#include <Windows.h>
-//
-#include <DbgHelp.h>
-#endif
 
 #define QV_MODULE_NAME "Init"
 
@@ -31,7 +15,6 @@ char **globalArgv;
 
 void BootstrapMessageBox(const QString &title, const QString &text)
 {
-#ifdef QV2RAY_GUI
     if (qApp)
     {
         QMessageBox::warning(nullptr, title, text);
@@ -41,45 +24,12 @@ void BootstrapMessageBox(const QString &title, const QString &text)
         QApplication p(globalArgc, globalArgv);
         QMessageBox::warning(nullptr, title, text);
     }
-#else
-    std::cout << title.toStdString() << NEWLINE << text.toStdString() << std::endl;
-#endif
 }
 
 const QString SayLastWords() noexcept
 {
     QStringList msg;
     msg << "------- BEGIN QV2RAY CRASH REPORT -------";
-
-    {
-#ifdef Q_OS_WIN
-        void *stack[1024];
-        HANDLE process = GetCurrentProcess();
-        SymInitialize(process, NULL, TRUE);
-        SymSetOptions(SYMOPT_LOAD_ANYTHING);
-        WORD numberOfFrames = CaptureStackBackTrace(0, 1024, stack, NULL);
-        SYMBOL_INFO *symbol = (SYMBOL_INFO *) malloc(sizeof(SYMBOL_INFO) + (512 - 1) * sizeof(TCHAR));
-        symbol->MaxNameLen = 512;
-        symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
-        DWORD displacement;
-        IMAGEHLP_LINE64 *line = (IMAGEHLP_LINE64 *) malloc(sizeof(IMAGEHLP_LINE64));
-        line->SizeOfStruct = sizeof(IMAGEHLP_LINE64);
-        //
-        for (int i = 0; i < numberOfFrames; i++)
-        {
-            const auto address = (DWORD64) stack[i];
-            SymFromAddr(process, address, NULL, symbol);
-            if (SymGetLineFromAddr64(process, address, &displacement, line))
-            {
-                msg << QString("[%1]: %2 (%3:%4)").arg(symbol->Address).arg(symbol->Name).arg(line->FileName).arg(line->LineNumber);
-            }
-            else
-            {
-                msg << QString("[%1]: %2 SymGetLineFromAddr64[%3]").arg(symbol->Address).arg(symbol->Name).arg(GetLastError());
-            }
-        }
-#endif
-    }
 
     if (KernelInstance)
     {
@@ -140,13 +90,11 @@ const QString SayLastWords() noexcept
 
 void signalHandler(int signum)
 {
-#ifndef Q_OS_WIN
     if (signum == SIGTRAP)
     {
         exit(-99);
         return;
     }
-#endif
     std::cout << "Qv2ray: Interrupt signal (" << signum << ") received." << std::endl;
 
     if (signum == SIGTERM)
@@ -171,20 +119,12 @@ void signalHandler(int signum)
         BootstrapMessageBox("UNCAUGHT EXCEPTION", message);
     }
 
-#if defined Q_OS_WIN || defined QT_DEBUG
+#ifdef QT_DEBUG
     exit(-99);
 #else
     kill(getpid(), SIGTRAP);
 #endif
 }
-
-#ifdef Q_OS_WIN
-LONG WINAPI TopLevelExceptionHandler(PEXCEPTION_POINTERS)
-{
-    signalHandler(-1);
-    return EXCEPTION_CONTINUE_SEARCH;
-}
-#endif
 
 int main(int argc, char *argv[])
 {
@@ -194,12 +134,8 @@ int main(int argc, char *argv[])
     signal(SIGABRT, signalHandler);
     signal(SIGSEGV, signalHandler);
     signal(SIGTERM, signalHandler);
-#ifndef Q_OS_WIN
     signal(SIGHUP, signalHandler);
     signal(SIGKILL, signalHandler);
-#else
-    // AddVectoredExceptionHandler(0, TopLevelExceptionHandler);
-#endif
     //
     // This line must be called before any other ones, since we are using these
     // values to identify instances.
@@ -211,9 +147,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName("qv2ray");
 #endif
 
-#ifdef QV2RAY_GUI
     QApplication::setApplicationDisplayName("Qv2ray");
-#endif
 
 #ifdef QT_DEBUG
     std::cerr << "WARNING: ================ This is a debug build, many features are not stable enough. ================" << std::endl;
@@ -232,9 +166,7 @@ int main(int argc, char *argv[])
         QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
 #endif
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
-#ifdef QV2RAY_GUI
         QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
-#endif
 #endif
     }
 
@@ -260,10 +192,8 @@ int main(int argc, char *argv[])
         return reason;
     }
 
-#ifndef Q_OS_WIN
     signal(SIGUSR1, [](int) { ConnectionManager->RestartConnection(); });
     signal(SIGUSR2, [](int) { ConnectionManager->StopConnection(); });
-#endif
 
     app.RunQv2ray();
     const auto reason = app.GetExitReason();

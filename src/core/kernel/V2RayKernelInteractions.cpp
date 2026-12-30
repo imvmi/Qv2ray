@@ -23,8 +23,7 @@ namespace Qv2ray::core::kernel
 #if QV2RAY_FEATURE(kernel_check_permission)
     std::pair<bool, std::optional<QString>> V2RayKernelInstance::CheckAndSetCoreExecutableState(const QString &vCorePath)
     {
-#ifdef Q_OS_UNIX
-        // For Linux/macOS users: if they cannot execute the core,
+        // If the user cannot execute the core,
         // then we shall grant the permission to execute it.
         QFile coreFile(vCorePath);
         if (!coreFile.permissions().testFlag(QFileDevice::ExeUser))
@@ -52,11 +51,6 @@ namespace Qv2ray::core::kernel
             DEBUG("Core file is executable.");
         }
         return { true, std::nullopt };
-#else
-        // For Windows and other users: just skip this check.
-        DEBUG("Skipped check and set core executable state.");
-        return { true, tr("Check is skipped") };
-#endif
     }
 #endif
 
@@ -136,16 +130,7 @@ namespace Qv2ray::core::kernel
 
         // Check if V2Ray core returns a version number correctly.
         QProcess proc;
-#ifdef Q_OS_WIN32
-        // nativeArguments are required for Windows platform, without a
-        // reason...
-        proc.setProcessChannelMode(QProcess::MergedChannels);
-        proc.setProgram(corePath);
-        proc.setNativeArguments(V2RAY_CORE_VERSION_ARGV);
-        proc.start();
-#else
         proc.start(corePath, { V2RAY_CORE_VERSION_ARGV });
-#endif
         proc.waitForStarted();
         proc.waitForFinished();
         auto exitCode = proc.exitCode();
