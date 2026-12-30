@@ -1,21 +1,11 @@
 name: macOS arm64 DMG
 
+# Only tags are built. Nothing is cached, because a tag can't read the caches of another tag.
 on:
   push:
-    branches: [dev]
-    paths-ignore: &docs
-      - '**.md'
-      - LICENSE
-      - .github/ISSUE_TEMPLATE/**
-  pull_request:
-    paths-ignore: *docs
-  release:
-    types: [published]
-  workflow_dispatch:
+    tags: ['**']
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 permissions:
   contents: read
@@ -24,7 +14,22 @@ env:
   QT_VERSION: 6.8.3
 
 jobs:
+  version:
+    name: Check the version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compare the tag with makespec
+        # The update check of installed apps compares their built-in version with the tag.
+        run: |
+          version="v$(cat makespec/VERSION)$(cat makespec/VERSIONSUFFIX)"
+          if [[ "$GITHUB_REF_NAME" != "$version" ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but makespec/VERSION and VERSIONSUFFIX say $version. Change makespec/VERSION, or use the tag $version."
+            exit 1
+          fi
+
   build:
+    needs: version
     # Cross-compile on Intel: GitHub often has no free arm64 Mac, and cancels the job after 15 minutes.
     # Not macOS 26: Qt 6.8 links the AGL framework, which its SDK no longer has.
     runs-on: macos-15-intel
@@ -32,8 +37,6 @@ jobs:
     env:
       _QV2RAY_BUILD_INFO_: Qv2ray built from GitHub Actions
       _QV2RAY_BUILD_EXTRA_INFO_: ${{ github.sha }}-macos-arm64
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 300M
     steps:
       - uses: actions/checkout@v5
         with:
@@ -41,34 +44,10 @@ jobs:
       - uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          cache: true
       - name: Install build tools
-        # Homebrew would compile ccache and its dependencies from source on an Intel Mac.
-        env:
-          CCACHE_VERSION: 4.12.2
-          CCACHE_SHA256: d3afaf5ed3f81b922b4a8966ae4784ec733dbd104b863aba8fea4ec89e1741f5
-        run: |
-          brew list ninja >/dev/null 2>&1 || brew install ninja
-          cd "$RUNNER_TEMP"
-          curl -fL --retry 3 -o ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/ccache-$CCACHE_VERSION-darwin.tar.gz"
-          echo "$CCACHE_SHA256  ccache.tar.gz" | shasum -a 256 -c -
-          tar xzf ccache.tar.gz
-          echo "$RUNNER_TEMP/ccache-$CCACHE_VERSION-darwin" >> "$GITHUB_PATH"
-      - name: Restore compiled files
-        id: ccache
-        uses: actions/cache/restore@v5
-        with:
-          path: .ccache
-          key: ccache-arm64-${{ env.QT_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ccache-arm64-${{ env.QT_VERSION }}-
+        run: brew list ninja >/dev/null 2>&1 || brew install ninja
       - name: Build
         run: ./scripts/build-macos-arm64.sh
-      - name: Save compiled files
-        if: always() && steps.ccache.outcome == 'success'
-        uses: actions/cache/save@v5
-        with:
-          path: .ccache
-          key: ${{ steps.ccache.outputs.cache-primary-key }}
       - name: Check architecture, dependencies and signatures
         run: ./scripts/verify-macos-arm64.sh build-macos-arm64/Qv2ray.dmg
       - uses: actions/upload-artifact@v6
@@ -90,7 +69,7 @@ jobs:
       - run: ./scripts/verify-macos-arm64.sh Qv2ray.dmg
 
   release:
-    if: github.event_name == 'release'
+    name: Upload to the release
     needs: [build, verify]
     runs-on: ubuntu-latest
     permissions:
@@ -102,9 +81,17 @@ jobs:
       - name: Upload DMG and checksum
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
         run: |
           name="Qv2ray.$TAG.macOS-arm64.dmg"
           mv Qv2ray.dmg "$name"
           sha256sum "$name" > "$name.sha256"
-          gh release upload "$TAG" "$name" "$name.sha256" --clobber --repo "$GITHUB_REPOSITORY"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$name" "$name.sha256" --clobber
+          else
+            args=(--verify-tag --generate-notes --title "Qv2ray $TAG")
+            # The stable update channel ignores prereleases.
+            [[ "$TAG" != *-* ]] || args+=(--prerelease)
+            gh release create "$TAG" "$name" "$name.sha256" "${args[@]}"
+          fi
