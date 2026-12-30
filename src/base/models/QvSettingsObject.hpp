@@ -183,6 +183,9 @@ namespace Qv2ray::base::config
         AUTO_CONNECTION_LAST_CONNECTED = 2
     };
 
+    // "warning", the log level written to a newly created config.
+    constexpr int QV2RAY_DEFAULT_LOG_LEVEL = 3;
+
     struct Qv2rayConfigObject
     {
         int config_version;

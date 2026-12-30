@@ -796,6 +796,36 @@ void PreferencesWindow::on_checkVCoreSettings_clicked()
     }
 }
 
+void PreferencesWindow::on_restoreKernelDefaultsBtn_clicked()
+{
+    const QString corePath = QV2RAY_DEFAULT_VCORE_PATH;
+    const QString assetsPath = QV2RAY_DEFAULT_VASSETS_PATH;
+
+    // setText() doesn't emit textEdited(), so the paths have to be stored explicitly.
+    if (vCorePathTxt->text() != corePath || CurrentConfig.kernelConfig.KernelPath() != corePath)
+    {
+        vCorePathTxt->setText(corePath);
+        on_vCorePathTxt_textEdited(corePath);
+    }
+    if (vCoreAssetsPathTxt->text() != assetsPath || CurrentConfig.kernelConfig.AssetsPath() != assetsPath)
+    {
+        vCoreAssetsPathTxt->setText(assetsPath);
+        on_vCoreAssetsPathTxt_textEdited(assetsPath);
+    }
+
+    // The remaining widgets update CurrentConfig through their change signals.
+    const Qv2rayConfig_Kernel kernelDefaults;
+    const Qv2rayConfig_Graph graphDefaults;
+    const Qv2rayConfig_Plugin pluginDefaults;
+    logLevelComboBox->setCurrentIndex(QV2RAY_DEFAULT_LOG_LEVEL);
+    enableAPI->setChecked(kernelDefaults.enableAPI);
+    statsPortBox->setValue(kernelDefaults.statsPort);
+    V2RayOutboundStatsCB->setChecked(graphDefaults.useOutboundStats);
+    hasDirectStatisticsCB->setChecked(graphDefaults.hasDirectStats);
+    pluginKernelV2RayIntegrationCB->setChecked(pluginDefaults.v2rayIntegration);
+    pluginKernelPortAllocateCB->setValue(pluginDefaults.portAllocationStart);
+}
+
 void PreferencesWindow::on_httpGroupBox_clicked(bool checked)
 {
     LOADINGCHECK

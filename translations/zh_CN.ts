@@ -1831,6 +1831,14 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>仅支持 V2Ray v4.21+。</translation>
     </message>
     <message>
+      <source>Restore Default Kernel Settings</source>
+      <translation>恢复默认内核设置</translation>
+    </message>
+    <message>
+      <source>Resets everything on this page. Nothing is saved until you click OK.</source>
+      <translation>重置本页的所有设置，点击“确定”后才会保存。</translation>
+    </message>
+    <message>
       <source>Use V2Ray DNS for Direct Connection</source>
       <translation>为直连使用 V2Ray DNS</translation>
     </message>

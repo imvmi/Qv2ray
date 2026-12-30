@@ -988,6 +988,16 @@ Custom DNS Settings</string>
         </widget>
        </item>
        <item>
+        <widget class="QPushButton" name="restoreKernelDefaultsBtn">
+         <property name="toolTip">
+          <string>Resets everything on this page. Nothing is saved until you click OK.</string>
+         </property>
+         <property name="text">
+          <string>Restore Default Kernel Settings</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <spacer name="verticalSpacer_5">
          <property name="orientation">
           <enum>Qt::Vertical</enum>
@@ -2519,6 +2529,7 @@ Custom DNS Settings</string>
   <tabstop>pushButton</tabstop>
   <tabstop>pluginKernelV2RayIntegrationCB</tabstop>
   <tabstop>pluginKernelPortAllocateCB</tabstop>
+  <tabstop>restoreKernelDefaultsBtn</tabstop>
   <tabstop>scrollArea_2</tabstop>
   <tabstop>listenIPTxt</tabstop>
   <tabstop>setSysProxyCB</tabstop>
