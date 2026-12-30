@@ -2,12 +2,14 @@ find_package(Iconv REQUIRED)
 find_library(CARBON NAMES Carbon)
 find_library(COCOA NAMES Cocoa)
 find_library(SECURITY NAMES Security)
+find_library(SERVICE_MANAGEMENT NAMES ServiceManagement)
 
 target_link_libraries(qv2ray PUBLIC
     Iconv::Iconv
     ${CARBON}
     ${COCOA}
     ${SECURITY}
+    ${SERVICE_MANAGEMENT}
     )
 target_include_directories(qv2ray PRIVATE
     ${Iconv_INCLUDE_DIR}
