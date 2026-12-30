@@ -121,6 +121,15 @@ bool Qv2rayPlatformApplication::Initialize()
         {
             GlobalConfig.uiConfig.language = osLanguage;
         }
+        else if ((GlobalConfig.uiConfig.language.startsWith("zh") || osLanguage.startsWith("zh")) && allTranslations.contains("zh_CN"))
+        {
+            // Simplified Chinese is the only Chinese translation.
+            GlobalConfig.uiConfig.language = "zh_CN";
+        }
+        else if (allTranslations.contains("en_US"))
+        {
+            GlobalConfig.uiConfig.language = "en_US";
+        }
         else if (!allTranslations.isEmpty())
         {
             GlobalConfig.uiConfig.language = allTranslations.first();

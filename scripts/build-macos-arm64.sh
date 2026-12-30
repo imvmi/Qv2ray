@@ -2,6 +2,9 @@
 # Build Qv2ray.dmg for Apple Silicon. The result is build-macos-arm64/Qv2ray.dmg.
 # This also works on an Intel Mac, which can't run the result.
 #
+# Usage: build-macos-arm64.sh [deps]
+#   deps       only build the dependencies, which takes over an hour the first time
+#
 # QT_ROOT_DIR  Qt 6 "macos" directory (required)
 # VCPKG_ROOT   vcpkg checkout (cloned into the build directory if unset)
 set -euo pipefail
@@ -9,6 +12,7 @@ set -euo pipefail
 VCPKG_TAG=2026.04.27
 APPDMG_VERSION=0.6.6
 XRAY_VERSION=v26.10.31
+XRAY_SHA256=0a05dca3bd311b0bc5a89c7ce56350cab1e829e131e4b2bcd48eb304fac07e9a # Xray-macos-arm64-v8a.zip
 # Xray is built with Go 1.27, which needs macOS 13.
 DEPLOYMENT_TARGET=13.0 # keep in sync with cmake/vcpkg-triplets/arm64-osx.cmake
 
@@ -41,18 +45,14 @@ VCPKG_INSTALLED="$BUILD_DIR/vcpkg_installed"
     --overlay-triplets "$SOURCE_DIR/cmake/vcpkg-triplets" \
     --x-install-root "$VCPKG_INSTALLED"
 
+[[ "${1:-}" != deps ]] || exit 0
+
 CORE_DIR="$BUILD_DIR/xray-$XRAY_VERSION"
 if [[ ! -d "$CORE_DIR" ]]; then
     XRAY_ZIP="$BUILD_DIR/Xray-macos-arm64-v8a.zip"
     XRAY_URL="https://github.com/XTLS/Xray-core/releases/download/$XRAY_VERSION/Xray-macos-arm64-v8a.zip"
     curl -fL --retry 3 -o "$XRAY_ZIP" "$XRAY_URL"
-    curl -fL --retry 3 -o "$XRAY_ZIP.dgst" "$XRAY_URL.dgst"
-    XRAY_SHA256=$(shasum -a 256 "$XRAY_ZIP" | cut -d ' ' -f 1)
-    echo "Xray $XRAY_VERSION SHA-256: $XRAY_SHA256"
-    if ! grep -qi "$XRAY_SHA256" "$XRAY_ZIP.dgst"; then
-        echo "Xray checksum mismatch" >&2
-        exit 1
-    fi
+    echo "$XRAY_SHA256  $XRAY_ZIP" | shasum -a 256 -c -
     rm -rf "$CORE_DIR.tmp"
     unzip -q "$XRAY_ZIP" -d "$CORE_DIR.tmp"
     mv "$CORE_DIR.tmp" "$CORE_DIR"
@@ -75,7 +75,7 @@ cmake -S "$SOURCE_DIR" -B "$BUILD_DIR/cmake" -GNinja \
     -DGRPC_CPP_PLUGIN="$VCPKG_INSTALLED/$HOST_TRIPLET/tools/grpc/grpc_cpp_plugin" \
     -DQV2RAY_QT6=ON \
     -DQV2RAY_BUNDLED_CORE_DIR="$CORE_DIR"
-cmake --build "$BUILD_DIR/cmake" --parallel "$(sysctl -n hw.logicalcpu)"
+cmake --build "$BUILD_DIR/cmake" --parallel "$(sysctl -n hw.logicalcpu)" -- -k 0
 cmake --install "$BUILD_DIR/cmake"
 
 rm -f "$BUILD_DIR/Qv2ray.dmg"
