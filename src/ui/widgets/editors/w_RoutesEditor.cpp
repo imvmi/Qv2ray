@@ -301,7 +301,7 @@ CONFIGROOT RouteEditor::OpenEditor()
     const auto &[dns, fakedns] = dnsWidget->GetDNSObject();
     root["dns"] = GenerateDNS(dns);
     // Xray also accepts a list of pools.
-    if (!root["fakedns"].isArray() || fakedns != FakeDNSObject{})
+    if (!root["fakedns"].isArray() || !(fakedns == FakeDNSObject{}))
         root["fakedns"] = fakedns.toJson();
     {
         // Process Observatory
