@@ -1791,20 +1791,20 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>使用浅色托盘图标</translation>
     </message>
     <message>
-      <source>V2Ray Core Settings</source>
-      <translation>V2Ray 核心设置</translation>
+      <source>Xray Core Settings</source>
+      <translation>Xray 核心设置</translation>
     </message>
     <message>
-      <source>V2Ray Core Executable Path</source>
-      <translation>V2Ray 核心可执行文件路径</translation>
+      <source>Xray Core Executable Path</source>
+      <translation>Xray 核心可执行文件路径</translation>
     </message>
     <message>
-      <source>V2Ray Assets Directory</source>
-      <translation>V2Ray 资源目录</translation>
+      <source>Xray Assets Directory</source>
+      <translation>Xray 资源目录</translation>
     </message>
     <message>
-      <source>Check V2Ray Core Settings</source>
-      <translation>检查 V2Ray 核心设置</translation>
+      <source>Check Xray Core Settings</source>
+      <translation>检查 Xray 核心设置</translation>
     </message>
     <message>
       <source>V2Ray API Subsystem</source>
@@ -1835,12 +1835,12 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>为直连使用 V2Ray DNS</translation>
     </message>
     <message>
-      <source>Open V2Ray assets folder</source>
-      <translation>打开 V2Ray 资源文件夹</translation>
+      <source>Open Xray assets folder</source>
+      <translation>打开 Xray 资源文件夹</translation>
     </message>
     <message>
-      <source>Open V2Ray core file</source>
-      <translation>打开 V2Ray 核心文件</translation>
+      <source>Open Xray core file</source>
+      <translation>打开 Xray 核心文件</translation>
     </message>
     <message>
       <source>V2Ray path configuration check passed.</source>
@@ -2402,6 +2402,22 @@ This option may be useful for some desktop environments without tray support.</s
     <message>
       <source>missing uuid</source>
       <translation>UUID 缺失</translation>
+    </message>
+    <message>
+      <source>Xray no longer supports the &quot;%1&quot; transport</source>
+      <translation>Xray 已不再支持“%1”传输协议</translation>
+    </message>
+    <message>
+      <source>Xray no longer supports legacy XTLS</source>
+      <translation>Xray 已不再支持旧版 XTLS</translation>
+    </message>
+    <message>
+      <source>missing REALITY public key</source>
+      <translation>缺少 REALITY 公钥</translation>
+    </message>
+    <message>
+      <source>invalid JSON in &quot;%1&quot;</source>
+      <translation>“%1”中的 JSON 无效</translation>
     </message>
   </context>
   <context>
@@ -3292,6 +3308,94 @@ Maybe you have downloaded the wrong core?</source>
       <source>TCP Keepalive Interval</source>
       <translation>TCP保留存活间隔</translation>
     </message>
+    <message>
+      <source>Extra (JSON)</source>
+      <translation>附加设置（JSON）</translation>
+    </message>
+    <message>
+      <source>Optional. The &quot;extra&quot; object which your server provides, such as headers, padding, XMUX and downloadSettings.</source>
+      <translation>可选。服务端提供的 extra 对象，例如请求头、填充、XMUX 和 downloadSettings。</translation>
+    </message>
+    <message>
+      <source>Authority</source>
+      <translation>Authority</translation>
+    </message>
+    <message>
+      <source>Security Settings</source>
+      <translation>安全设置</translation>
+    </message>
+    <message>
+      <source>Fingerprint</source>
+      <translation>浏览器指纹</translation>
+    </message>
+    <message>
+      <source>Which browser the TLS handshake should look like.</source>
+      <translation>让 TLS 握手看起来像哪种浏览器。</translation>
+    </message>
+    <message>
+      <source>Pinned Certificate SHA-256</source>
+      <translation>固定证书 SHA-256</translation>
+    </message>
+    <message>
+      <source>Accept only certificates with this SHA-256 hash, separated by commas. Use it for self-signed certificates instead of allowing insecure ones.</source>
+      <translation>只接受 SHA-256 与此相符的证书，多个值用逗号分隔。自签名证书请用它，代替“允许不安全的证书”。</translation>
+    </message>
+    <message>
+      <source>Certificate Name</source>
+      <translation>证书名称</translation>
+    </message>
+    <message>
+      <source>Verify the certificate against these names instead of the SNI, separated by commas.</source>
+      <translation>用这些名称（而不是 SNI）验证证书，多个值用逗号分隔。</translation>
+    </message>
+    <message>
+      <source>ECH Config</source>
+      <translation>ECH 配置</translation>
+    </message>
+    <message>
+      <source>Encrypted Client Hello: a config list in Base64, or a DNS server to query it from.</source>
+      <translation>加密客户端问候（ECH）：填 Base64 格式的配置列表，或用于查询配置的 DNS 服务器。</translation>
+    </message>
+    <message>
+      <source>Public Key</source>
+      <translation>公钥</translation>
+    </message>
+    <message>
+      <source>The public key (also called password) of the REALITY server.</source>
+      <translation>REALITY 服务端的公钥（新版 Xray 也称为 password）。</translation>
+    </message>
+    <message>
+      <source>Short ID</source>
+      <translation>Short ID</translation>
+    </message>
+    <message>
+      <source>SpiderX</source>
+      <translation>SpiderX</translation>
+    </message>
+    <message>
+      <source>ML-DSA-65 Verify Key</source>
+      <translation>ML-DSA-65 验证公钥</translation>
+    </message>
+    <message>
+      <source>Optional. Needed only if your server provides it.</source>
+      <translation>可选。仅在服务端提供时填写。</translation>
+    </message>
+    <message>
+      <source>Xray no longer supports the &quot;%1&quot; transport. Choose the one which your server uses now.</source>
+      <translation>Xray 已不再支持“%1”传输协议，请改选服务端现在使用的传输协议。</translation>
+    </message>
+    <message>
+      <source>Xray no longer supports legacy XTLS. Choose TLS or REALITY, as your server uses now.</source>
+      <translation>Xray 已不再支持旧版 XTLS，请按服务端现在的设置改选 TLS 或 REALITY。</translation>
+    </message>
+    <message>
+      <source>Xray no longer allows insecure certificates. If your server uses a self-signed one, enter its SHA-256 hash.</source>
+      <translation>Xray 已不再允许不安全的证书。如果服务端使用自签名证书，请填写该证书的 SHA-256。</translation>
+    </message>
+    <message>
+      <source>REALITY only works with the tcp, xhttp and grpc transports.</source>
+      <translation>REALITY 只能与 tcp、xhttp 和 grpc 传输协议一起使用。</translation>
+    </message>
   </context>
   <context>
     <name>w_GroupManager</name>
@@ -3753,6 +3857,18 @@ Maybe you have downloaded the wrong core?</source>
 &lt;p&gt;某些应用程序如 Google Chrome 尝试使用 QUIC 协议而不是 TLS 协议，这将导致其无法享受到 XTLS 的加成。更糟的是，QUIC over TCP 存在潜在的拥塞控制问题，可能会令你的体验降级。&lt;/p&gt;
 
 &lt;p&gt;非 &lt;code&gt;udp443&lt;/code&gt; 的流控方式会阻断 UDP 目标端口为 443 的出站流量以绕过此情形。若你确实需要放行 UDP 443，请自行斟酌。&lt;/p&gt;</translation>
+    </message>
+    <message>
+      <source>XTLS Vision only works with the TCP transport, together with TLS or REALITY.
+
+xtls-rprx-vision blocks UDP port 443, so that browsers use TCP instead of QUIC. Choose xtls-rprx-vision-udp443 to let it through.</source>
+      <translation>XTLS Vision 只能用于 TCP 传输协议，并且需要 TLS 或 REALITY。
+
+xtls-rprx-vision 会阻断 UDP 443 端口，让浏览器改用 TCP 而不是 QUIC。如果需要放行，请选择 xtls-rprx-vision-udp443。</translation>
+    </message>
+    <message>
+      <source>Use none, or paste the VLESS Encryption string from your server, which starts with mlkem768x25519plus.</source>
+      <translation>填 none，或粘贴服务端提供的 VLESS Encryption 字符串（以 mlkem768x25519plus 开头）。</translation>
     </message>
   </context>
   <context>

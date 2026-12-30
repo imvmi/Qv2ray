@@ -46,7 +46,20 @@ CORE="$APP/Contents/Resources/vcore"
 cat >"$WORK_DIR/core.json" <<'JSON'
 {
   "inbounds": [{ "listen": "127.0.0.1", "port": 18889, "protocol": "http", "tag": "in" }],
-  "outbounds": [{ "protocol": "freedom", "tag": "DIRECT" }],
+  "outbounds": [
+    { "protocol": "freedom", "tag": "DIRECT" },
+    { "protocol": "vless", "tag": "reality",
+      "settings": { "address": "example.com", "port": 443, "id": "b0dd64e4-0fbd-4038-9139-d1f32a68a0dc", "encryption": "none", "flow": "xtls-rprx-vision" },
+      "streamSettings": { "security": "reality", "sockopt": { "dialerProxy": "DIRECT" }, "realitySettings": {
+        "serverName": "example.com", "fingerprint": "chrome", "publicKey": "Z84J2IelR9ch3k8VtlVhhs5ycBUlXA7wHBWcBrjqnAw", "shortId": "6ba85179e30d4fc2" } } },
+    { "protocol": "vless", "tag": "xhttp",
+      "settings": { "address": "example.com", "port": 443, "id": "b0dd64e4-0fbd-4038-9139-d1f32a68a0dc", "encryption": "none" },
+      "streamSettings": { "network": "xhttp", "security": "tls", "tlsSettings": { "fingerprint": "chrome" }, "xhttpSettings": { "path": "/x", "mode": "stream-up" } } },
+    { "protocol": "vmess", "tag": "kcp",
+      "settings": { "address": "example.com", "port": 443, "id": "b0dd64e4-0fbd-4038-9139-d1f32a68a0dc", "security": "auto" },
+      "streamSettings": { "network": "kcp", "finalmask": { "udp": [
+        { "type": "mkcp-legacy", "settings": { "value": "seed" } }, { "type": "mkcp-legacy", "settings": { "header": "wechat" } } ] } } }
+  ],
   "routing": { "rules": [
     { "type": "field", "ip": ["geoip:private", "geoip:cn"], "outboundTag": "DIRECT" },
     { "type": "field", "domain": ["geosite:cn"], "outboundTag": "DIRECT" }

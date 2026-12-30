@@ -19,7 +19,7 @@ InboundEditor::InboundEditor(INBOUND source, QWidget *parent) : QDialog(parent),
     QvMessageBusConnect(InboundEditor);
     setupUi(this);
     streamSettingsWidget = new StreamSettingsWidget(this);
-    streamSettingsWidget->SetStreamObject({});
+    streamSettingsWidget->SetStreamSettings({});
     if (!transportFrame->layout())
     {
         auto l = new QGridLayout();
@@ -94,7 +94,7 @@ INBOUND InboundEditor::getResult()
     }
     if (streamSettingsWidget->isEnabled())
     {
-        newRoot["streamSettings"] = streamSettingsWidget->GetStreamSettings().toJson();
+        newRoot["streamSettings"] = streamSettingsWidget->GetStreamSettings();
     }
     newRoot["protocol"] = inboundProtocol;
     newRoot["sniffing"] = sniffingSettings;
@@ -105,7 +105,7 @@ INBOUND InboundEditor::getResult()
 void InboundEditor::loadUI()
 {
     isLoading = true;
-    streamSettingsWidget->SetStreamObject(StreamSettingsObject::fromJson(original["streamSettings"].toObject()));
+    streamSettingsWidget->SetStreamSettings(original["streamSettings"].toObject());
     {
         inboundTagTxt->setText(current["tag"].toString());
         inboundHostTxt->setText(current["listen"].toString());

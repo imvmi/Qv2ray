@@ -1802,20 +1802,20 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation type="unfinished">Adapt Dark Tray Theme</translation>
     </message>
     <message>
-      <source>V2Ray Core Settings</source>
-      <translation type="unfinished">V2Ray Core Settings</translation>
+      <source>Xray Core Settings</source>
+      <translation type="unfinished">Xray Core Settings</translation>
     </message>
     <message>
-      <source>V2Ray Core Executable Path</source>
-      <translation type="unfinished">V2Ray Core Executable Path</translation>
+      <source>Xray Core Executable Path</source>
+      <translation type="unfinished">Xray Core Executable Path</translation>
     </message>
     <message>
-      <source>V2Ray Assets Directory</source>
-      <translation type="unfinished">V2Ray Assets Directory</translation>
+      <source>Xray Assets Directory</source>
+      <translation type="unfinished">Xray Assets Directory</translation>
     </message>
     <message>
-      <source>Check V2Ray Core Settings</source>
-      <translation type="unfinished">Check V2Ray Core Settings</translation>
+      <source>Check Xray Core Settings</source>
+      <translation type="unfinished">Check Xray Core Settings</translation>
     </message>
     <message>
       <source>V2Ray API Subsystem</source>
@@ -1846,12 +1846,12 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation type="unfinished">Use V2Ray DNS for Direct Connection</translation>
     </message>
     <message>
-      <source>Open V2Ray assets folder</source>
-      <translation type="unfinished">Open V2Ray assets folder</translation>
+      <source>Open Xray assets folder</source>
+      <translation type="unfinished">Open Xray assets folder</translation>
     </message>
     <message>
-      <source>Open V2Ray core file</source>
-      <translation type="unfinished">Open V2Ray core file</translation>
+      <source>Open Xray core file</source>
+      <translation type="unfinished">Open Xray core file</translation>
     </message>
     <message>
       <source>V2Ray path configuration check passed.</source>

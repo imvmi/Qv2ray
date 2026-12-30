@@ -1791,20 +1791,20 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>適應暗色託盤主題</translation>
     </message>
     <message>
-      <source>V2Ray Core Settings</source>
-      <translation>V2Ray 核心設定</translation>
+      <source>Xray Core Settings</source>
+      <translation>Xray 核心設定</translation>
     </message>
     <message>
-      <source>V2Ray Core Executable Path</source>
-      <translation>V2Ray 核心可執行檔路徑</translation>
+      <source>Xray Core Executable Path</source>
+      <translation>Xray 核心可執行檔路徑</translation>
     </message>
     <message>
-      <source>V2Ray Assets Directory</source>
-      <translation>V2Ray 資產原始目錄</translation>
+      <source>Xray Assets Directory</source>
+      <translation>Xray 資產原始目錄</translation>
     </message>
     <message>
-      <source>Check V2Ray Core Settings</source>
-      <translation>檢查 V2Ray 核心設定</translation>
+      <source>Check Xray Core Settings</source>
+      <translation>檢查 Xray 核心設定</translation>
     </message>
     <message>
       <source>V2Ray API Subsystem</source>
@@ -1835,12 +1835,12 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>為直連使用 V2Ray DNS</translation>
     </message>
     <message>
-      <source>Open V2Ray assets folder</source>
-      <translation>打開 V2Ray 資源檔夾</translation>
+      <source>Open Xray assets folder</source>
+      <translation>打開 Xray 資源檔夾</translation>
     </message>
     <message>
-      <source>Open V2Ray core file</source>
-      <translation>打開 V2Ray 核心文件</translation>
+      <source>Open Xray core file</source>
+      <translation>打開 Xray 核心文件</translation>
     </message>
     <message>
       <source>V2Ray path configuration check passed.</source>

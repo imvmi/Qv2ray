@@ -178,11 +178,6 @@ PreferencesWindow::PreferencesWindow(QWidget *parent) : QvDialog("PreferenceWind
 
         tproxyMode->setCurrentText(tProxySettings.mode);
     }
-    {
-        const auto &browserForwarderSettings = CurrentConfig.inboundConfig.browserForwarderSettings;
-        browserForwarderAddressTxt->setText(browserForwarderSettings.address);
-        browserForwarderPortSB->setValue(browserForwarderSettings.port);
-    }
     outboundMark->setValue(CurrentConfig.outboundConfig.mark);
     //
     dnsIntercept->setChecked(CurrentConfig.defaultRouteConfig.connectionConfig.dnsIntercept);
@@ -525,7 +520,7 @@ void PreferencesWindow::on_proxyDefaultCb_stateChanged(int arg1)
 void PreferencesWindow::on_selectVAssetBtn_clicked()
 {
     NEEDRESTART
-    QString dir = QFileDialog::getExistingDirectory(this, tr("Open V2Ray assets folder"), QDir::currentPath());
+    QString dir = QFileDialog::getExistingDirectory(this, tr("Open Xray assets folder"), QDir::currentPath());
 
     if (!dir.isEmpty())
     {
@@ -536,7 +531,7 @@ void PreferencesWindow::on_selectVAssetBtn_clicked()
 
 void PreferencesWindow::on_selectVCoreBtn_clicked()
 {
-    QString core = QFileDialog::getOpenFileName(this, tr("Open V2Ray core file"), QDir::currentPath());
+    QString core = QFileDialog::getOpenFileName(this, tr("Open Xray core file"), QDir::currentPath());
 
     if (!core.isEmpty())
     {
@@ -777,7 +772,7 @@ void PreferencesWindow::on_checkVCoreSettings_clicked()
 
     if (const auto &&[result, msg] = V2RayKernelInstance::ValidateKernel(vcorePath, vAssetsPath); !result)
     {
-        QvMessageBoxWarn(this, tr("V2Ray Core Settings"), *msg);
+        QvMessageBoxWarn(this, tr("Xray Core Settings"), *msg);
     }
 #if QV2RAY_FEATURE(kernel_check_output)
     else if (!msg->toLower().contains("v2ray") && !msg->toLower().contains("xray"))
@@ -792,7 +787,7 @@ void PreferencesWindow::on_checkVCoreSettings_clicked()
     else
     {
         const auto content = tr("V2Ray path configuration check passed.") + NEWLINE + NEWLINE + tr("Current version of V2Ray is: ") + NEWLINE + *msg;
-        QvMessageBoxInfo(this, tr("V2Ray Core Settings"), content);
+        QvMessageBoxInfo(this, tr("Xray Core Settings"), content);
     }
 }
 
@@ -1333,16 +1328,4 @@ void PreferencesWindow::on_tproxyOverrideFakeDNSOthersCB_stateChanged(int arg1)
         CurrentConfig.inboundConfig.tProxySettings.destOverride.removeAll("fakedns+others");
     else if (!CurrentConfig.inboundConfig.tProxySettings.destOverride.contains("fakedns+others"))
         CurrentConfig.inboundConfig.tProxySettings.destOverride.append("fakedns+others");
-}
-
-void PreferencesWindow::on_browserForwarderAddressTxt_textEdited(const QString &arg1)
-{
-    NEEDRESTART
-    CurrentConfig.inboundConfig.browserForwarderSettings.address = arg1;
-}
-
-void PreferencesWindow::on_browserForwarderPortSB_valueChanged(int arg1)
-{
-    NEEDRESTART
-    CurrentConfig.inboundConfig.browserForwarderSettings.port = arg1;
 }

@@ -1791,20 +1791,20 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>適応ダークトレイのテーマ</translation>
     </message>
     <message>
-      <source>V2Ray Core Settings</source>
-      <translation>V2Rayコア設定</translation>
+      <source>Xray Core Settings</source>
+      <translation>Xrayコア設定</translation>
     </message>
     <message>
-      <source>V2Ray Core Executable Path</source>
-      <translation>V2Ray コアのパス</translation>
+      <source>Xray Core Executable Path</source>
+      <translation>Xray コアのパス</translation>
     </message>
     <message>
-      <source>V2Ray Assets Directory</source>
-      <translation>V2Ray アセットフォルダー</translation>
+      <source>Xray Assets Directory</source>
+      <translation>Xray アセットフォルダー</translation>
     </message>
     <message>
-      <source>Check V2Ray Core Settings</source>
-      <translation>V2Rayコア設定を確認する</translation>
+      <source>Check Xray Core Settings</source>
+      <translation>Xrayコア設定を確認する</translation>
     </message>
     <message>
       <source>V2Ray API Subsystem</source>
@@ -1835,12 +1835,12 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>フリーダムアウトバウンドにはV2Ray DNSを使用</translation>
     </message>
     <message>
-      <source>Open V2Ray assets folder</source>
-      <translation>V2Rayアセットフォルダーを開く</translation>
+      <source>Open Xray assets folder</source>
+      <translation>Xrayアセットフォルダーを開く</translation>
     </message>
     <message>
-      <source>Open V2Ray core file</source>
-      <translation>V2Rayコアファイルを開く</translation>
+      <source>Open Xray core file</source>
+      <translation>Xrayコアファイルを開く</translation>
     </message>
     <message>
       <source>V2Ray path configuration check passed.</source>

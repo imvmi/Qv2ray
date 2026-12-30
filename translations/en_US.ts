@@ -1774,19 +1774,19 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>V2Ray Core Settings</source>
+        <source>Xray Core Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>V2Ray Core Executable Path</source>
+        <source>Xray Core Executable Path</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>V2Ray Assets Directory</source>
+        <source>Xray Assets Directory</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Check V2Ray Core Settings</source>
+        <source>Check Xray Core Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1818,11 +1818,11 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Open V2Ray assets folder</source>
+        <source>Open Xray assets folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Open V2Ray core file</source>
+        <source>Open Xray core file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
