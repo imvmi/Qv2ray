@@ -42,10 +42,8 @@ set(QV2RAY_BASE_SOURCES
     ${QV2RAY_BASEDIR_COMPONENTS}/latency/RealPing.cpp
     ${QV2RAY_BASEDIR_COMPONENTS}/latency/RealPing.hpp
     ${QV2RAY_BASEDIR_COMPONENTS}/latency/DNSBase.hpp
-    ${QV2RAY_BASEDIR_COMPONENTS}/latency/win/ICMPPing.cpp
-    ${QV2RAY_BASEDIR_COMPONENTS}/latency/win/ICMPPing.hpp
-    ${QV2RAY_BASEDIR_COMPONENTS}/latency/unix/ICMPPing.cpp
-    ${QV2RAY_BASEDIR_COMPONENTS}/latency/unix/ICMPPing.hpp
+    ${QV2RAY_BASEDIR_COMPONENTS}/latency/ICMPPing.cpp
+    ${QV2RAY_BASEDIR_COMPONENTS}/latency/ICMPPing.hpp
     #
     ${QV2RAY_BASEDIR_COMPONENTS}/ntp/QvNTPClient.cpp
     ${QV2RAY_BASEDIR_COMPONENTS}/ntp/QvNTPClient.hpp

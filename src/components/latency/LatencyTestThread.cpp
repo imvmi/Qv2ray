@@ -1,14 +1,10 @@
 #include "LatencyTestThread.hpp"
 
+#include "ICMPPing.hpp"
 #include "RealPing.hpp"
 #include "TCPing.hpp"
 #include "core/CoreUtils.hpp"
 
-#ifdef Q_OS_UNIX
-#include "unix/ICMPPing.hpp"
-#else
-#include "win/ICMPPing.hpp"
-#endif
 #include "uvw.hpp"
 
 namespace Qv2ray::components::latency

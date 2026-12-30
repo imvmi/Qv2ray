@@ -1,8 +1,5 @@
 #pragma once
-#include <QtGlobal>
-#ifdef Q_OS_UNIX
-
-#include "../DNSBase.hpp"
+#include "DNSBase.hpp"
 #include "uvw.hpp"
 
 #include <QString>
@@ -30,4 +27,3 @@ namespace Qv2ray::components::latency::icmping
         std::vector<timeval> startTimevals;
     };
 } // namespace Qv2ray::components::latency::icmping
-#endif

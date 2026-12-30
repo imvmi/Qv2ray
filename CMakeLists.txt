@@ -38,56 +38,6 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-if(MSVC)
-    set(CMAKE_CXX_EXTENSIONS OFF)
-endif()
-
-if(ANDROID)
-    message("Android ABI: ${CMAKE_ANDROID_ARCH}")
-    message("Android SDK: ${ANDROID_SDK}")
-    include(cmake/platforms/android.cmake)
-    include(cmake/platforms/prefixes.cmake)
-endif()
-
-option(USE_MINGW "Use MinGW on Windows" OFF)
-
-if(WIN32)
-    include(cmake/versioninfo/generate_product_version.cmake)
-    generate_product_version(
-        QV2RAY_RC
-        NAME               "Qv2ray"
-        BUNDLE             "Qv2ray Project Family"
-        ICON               "${CMAKE_SOURCE_DIR}/assets/icons/qv2ray.ico"
-        VERSION_MAJOR      ${CMAKE_PROJECT_VERSION_MAJOR}
-        VERSION_MINOR      ${CMAKE_PROJECT_VERSION_MINOR}
-        VERSION_PATCH      ${CPACK_PACKAGE_VERSION_PATCH}
-        VERSION_REVISION   ${QV2RAY_BUILD_VERSION}
-        COMPANY_NAME       "Qv2ray Workgroup"
-        COMPANY_COPYRIGHT  "Qv2ray Workgroup 2021"
-        FILE_DESCRIPTION   "Qv2ray Main Application"
-        )
-    add_definitions(-DUNICODE -D_UNICODE -DNOMINMAX)
-    set(GUI_TYPE WIN32)
-    if(USE_MINGW)
-        if(NOT DEFINED MinGW_ROOT)
-            set(MinGW_ROOT "C:/msys64/mingw64")
-        endif()
-        set(QV2RAY_PLATFORM_LIBS_BIN_PREFIX ${MinGW_ROOT}/bin)
-        set(QV2RAY_PLATFORM_LIBS_PREFIX ${MinGW_ROOT})
-        set(QV2RAY_PLATFORM_LIBS_NO_DEBUG_SUBDIR ON)
-    else()
-        add_compile_options("/utf-8")
-        add_compile_options("/std:c++17")
-        add_definitions(-D_WIN32_WINNT=0x600 -D_SCL_SECURE_NO_WARNINGS -D_CRT_SECURE_NO_WARNINGS)
-        if(CMAKE_CL_64)
-            set(QV2RAY_PLATFORM_LIBS_PREFIX ${CMAKE_SOURCE_DIR}/libs/x64-windows/)
-        else()
-            set(QV2RAY_PLATFORM_LIBS_PREFIX ${CMAKE_SOURCE_DIR}/libs/x86-windows/)
-        endif()
-    endif()
-    include(cmake/platforms/prefixes.cmake)
-endif()
-
 if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.17.0")
     cmake_policy(SET CMP0100 NEW)
 endif()
@@ -96,7 +46,7 @@ message(" ")
 message("Qv2ray Version: ${QV2RAY_VERSION_STRING}")
 message("Qv2ray Build Version: ${QV2RAY_BUILD_VERSION}")
 message("|-------------------------------------------------|")
-message("| Qv2ray, A Cross Platform v2ray Qt GUI Client.   |")
+message("| Qv2ray, A v2ray Qt GUI Client for macOS.        |")
 message("| Licenced under GPLv3                            |")
 message("|                                                 |")
 message("| You may only use this program to the extent     |")
@@ -133,39 +83,12 @@ QVLOG(QV2RAY_HAS_BUILTIN_PLUGINS)
 option(QV2RAY_EMBED_TRANSLATIONS "Embed Translations" OFF)
 option(QV2RAY_HAS_SINGLEAPPLICATION "Build With SingleApplication" ON)
 
-set(QV2RAY_UI_TYPE "QWidget" CACHE STRING "Qv2ray GUI Component")
-QVLOG(QV2RAY_UI_TYPE)
-
 option(QV2RAY_USE_V5_CORE "Use V5 Core" ON)
 QVLOG(QV2RAY_USE_V5_CORE)
 
 option(QV2RAY_QT6 "Use Qt6" OFF)
 
-if(QV2RAY_UI_TYPE STREQUAL "QWidget")
-    set(QV2RAY_USE_QWIDGET ON)
-    set(QV2RAY_USE_QML OFF)
-elseif(QV2RAY_UI_TYPE STREQUAL "QML")
-    set(QV2RAY_USE_QWIDGET OFF)
-    set(QV2RAY_USE_QML ON)
-elseif(QV2RAY_UI_TYPE STREQUAL "CLI")
-    set(QV2RAY_USE_QWIDGET OFF)
-    set(QV2RAY_USE_QML OFF)
-else()
-    message(FATAL_ERROR "The given QV2RAY_UI_TYPE: ${QV2RAY_UI_TYPE} is invalid, expected: QWidget, QML, CLI")
-endif()
-
-if(ANDROID)
-    set(QV2RAY_EMBED_TRANSLATIONS ON)
-    set(QV2RAY_USE_QML ON)
-    set(QV2RAY_USE_QWIDGET OFF)
-    set(QV2RAY_HAS_SINGLEAPPLICATION OFF)
-    set(QV2RAY_QT6 ON)
-    message("-- Use Qt6 for Android build.")
-endif()
-
 QVLOG(QV2RAY_EMBED_TRANSLATIONS)
-QVLOG(QV2RAY_USE_QML)
-QVLOG(QV2RAY_USE_QWIDGET)
 QVLOG(QV2RAY_HAS_SINGLEAPPLICATION)
 
 if(QV2RAY_HAS_SINGLEAPPLICATION)
@@ -173,17 +96,10 @@ if(QV2RAY_HAS_SINGLEAPPLICATION)
     QVLOG(QV2RAY_SINGLEAPPLICATION_PROVIDER)
 endif()
 
-if(QV2RAY_USE_QML)
-    set(QV2RAY_QT6 ON)
-    message("-- Use Qt6 for QML build.")
-    option(QV2RAY_QML_LIVE_UPDATE "Use QMLLive for live updated QML" OFF)
-    QVLOG(QV2RAY_QML_LIVE_UPDATE)
-elseif(QV2RAY_USE_QWIDGET)
-    option(QV2RAY_HAS_BUILTIN_THEMES "Build with built-in themes" ON)
-    set(QV2RAY_QNODEEDITOR_PROVIDER "module" CACHE STRING "QNodeEditor Provider")
-    QVLOG(QV2RAY_HAS_BUILTIN_THEMES)
-    QVLOG(QV2RAY_QNODEEDITOR_PROVIDER)
-endif()
+option(QV2RAY_HAS_BUILTIN_THEMES "Build with built-in themes" ON)
+set(QV2RAY_QNODEEDITOR_PROVIDER "module" CACHE STRING "QNodeEditor Provider")
+QVLOG(QV2RAY_HAS_BUILTIN_THEMES)
+QVLOG(QV2RAY_QNODEEDITOR_PROVIDER)
 
 QVLOG(QV2RAY_QT6)
 
@@ -282,25 +198,11 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-if(QV2RAY_USE_QML)
-    find_package(${QV_QT_LIBNAME} ${QV_QT_MAJOR_VERSION}.${QV_QT_MINOR_VERSION} COMPONENTS Qml Quick Widgets Svg QuickControls2 Gui REQUIRED)
-    list(APPEND QV2RAY_QT_LIBS
-        ${QV_QT_LIBNAME}::Quick
-        ${QV_QT_LIBNAME}::Qml
-        ${QV_QT_LIBNAME}::Widgets
-        ${QV_QT_LIBNAME}::Svg
-        ${QV_QT_LIBNAME}::QuickControls2
-        ${QV_QT_LIBNAME}::Gui)
-    set(_QV2RAY_HAS_GUI_INTERNAL_ ON)
-elseif(QV2RAY_USE_QWIDGET)
-    find_package(${QV_QT_LIBNAME} ${QV_QT_MAJOR_VERSION}.${QV_QT_MINOR_VERSION} COMPONENTS Widgets Svg Gui REQUIRED)
-    list(APPEND QV2RAY_QT_LIBS
-        ${QV_QT_LIBNAME}::Widgets
-        ${QV_QT_LIBNAME}::Svg
-        ${QV_QT_LIBNAME}::Gui)
-    set(_QV2RAY_HAS_GUI_INTERNAL_ ON)
-else()
-endif()
+find_package(${QV_QT_LIBNAME} ${QV_QT_MAJOR_VERSION}.${QV_QT_MINOR_VERSION} COMPONENTS Widgets Svg Gui REQUIRED)
+list(APPEND QV2RAY_QT_LIBS
+    ${QV_QT_LIBNAME}::Widgets
+    ${QV_QT_LIBNAME}::Svg
+    ${QV_QT_LIBNAME}::Gui)
 
 # Qv2ray baselib sources
 include(cmake/components/qv2ray-base.cmake)
@@ -348,47 +250,29 @@ endif()
 if(QV2RAY_HAS_BUILTIN_PLUGINS)
     include(src/plugins/protocols/QvPlugin-BuiltinProtocolSupport.cmake)
     include(src/plugins/subscription-adapters/QvPlugin-BuiltinSubscriptionAdapters.cmake)
-    #include(src/plugins/utils/QvPlugin-BuiltinUtils.cmake)
 endif()
 
 # ==================================================================================
 # Qv2ray UI Frontend
 # ==================================================================================
-if(_QV2RAY_HAS_GUI_INTERNAL_)
-    add_definitions(-DQV2RAY_GUI)
-    include(cmake/qrencode.cmake)
+include(cmake/qrencode.cmake)
 
-    include(cmake/components/qv2ray-ui.cmake)
-    list(APPEND QV2RAY_UI_SOURCES ${QV2RAY_UI_COMMON_SOURCES})
+include(cmake/components/qv2ray-ui.cmake)
+list(APPEND QV2RAY_UI_SOURCES ${QV2RAY_UI_COMMON_SOURCES})
 
-    include(src/plugin-interface/QvGUIPluginInterface.cmake)
-    list(APPEND QV2RAY_UI_SOURCES ${QVGUIPLUGIN_INTERFACE_HEADERS})
+include(src/plugin-interface/QvGUIPluginInterface.cmake)
+list(APPEND QV2RAY_UI_SOURCES ${QVGUIPLUGIN_INTERFACE_HEADERS})
 
-    if(QV2RAY_USE_QML)
-        add_definitions(-DQV2RAY_GUI_QML)
-        include(cmake/components/qv2ray-ui-qml.cmake)
-        list(APPEND QV2RAY_UI_SOURCES ${QV2RAY_QML_SOURCES})
-    elseif(QV2RAY_USE_QWIDGET)
-        add_definitions(-DQV2RAY_GUI_QWIDGETS)
-        include(cmake/components/qv2ray-ui-widget.cmake)
-        list(APPEND QV2RAY_UI_SOURCES ${QV2RAY_UI_WIDGET_SOURCES})
-        #
-        if (QV2RAY_HAS_BUILTIN_THEMES)
-            include(3rdparty/uistyles/uistyles.cmake)
-            list(APPEND QV2RAY_QRC_RESOURCES ${UISTYLE_QRCS})
-        endif()
-        #
-        include(cmake/qnodeeditor.cmake)
-        list(APPEND QV2RAY_QRC_RESOURCES ${QNODEEDITOR_QRC_RESOURCES})
-    endif()
-else()
-    add_definitions(-DQV2RAY_CLI)
-    include(cmake/components/qv2ray-cli.cmake)
-    list(APPEND QV2RAY_UI_SOURCES ${QV2RAY_CLI_SOURCES})
+include(cmake/components/qv2ray-ui-widget.cmake)
+list(APPEND QV2RAY_UI_SOURCES ${QV2RAY_UI_WIDGET_SOURCES})
+if(QV2RAY_HAS_BUILTIN_THEMES)
+    include(3rdparty/uistyles/uistyles.cmake)
+    list(APPEND QV2RAY_QRC_RESOURCES ${UISTYLE_QRCS})
 endif()
 
-# Platform Dependent Sources
-include(cmake/components/qv2ray-platform.cmake)
+include(cmake/qnodeeditor.cmake)
+list(APPEND QV2RAY_QRC_RESOURCES ${QNODEEDITOR_QRC_RESOURCES})
+
 include(cmake/translations.cmake)
 
 list(APPEND QV2RAY_QRC_RESOURCES
@@ -397,10 +281,8 @@ list(APPEND QV2RAY_QRC_RESOURCES
     )
 
 set(QV2RAY_FULL_SOURCES
-    ${QV2RAY_RC}
     ${CMAKE_CURRENT_LIST_DIR}/src/main.cpp
     ${QV2RAY_UI_SOURCES}
-    ${QV2RAY_PLATFORM_SOURCES}
     ${QV2RAY_EMBED_TRANSLATION_QRC}
     ${QV2RAY_QRC_RESOURCES}
     ${QV2RAY_QM_FILES}
@@ -410,20 +292,12 @@ QVLOG(QV2RAY_QM_FILES)
 QVLOG(QV2RAY_QRC_RESOURCES)
 
 if(QV2RAY_QT6)
-    qt6_add_executable(qv2ray ${GUI_TYPE} ${QV2RAY_FULL_SOURCES})
-    # For Qt5, Android
-    # add_library(qv2ray SHARED ${QV2RAY_FULL_SOURCES})
+    qt6_add_executable(qv2ray ${QV2RAY_FULL_SOURCES})
 else()
-    add_executable(qv2ray ${GUI_TYPE} ${QV2RAY_FULL_SOURCES})
+    add_executable(qv2ray ${QV2RAY_FULL_SOURCES})
 endif()
 
 # set_target_properties(MAIN PROPERTIES OUTPUT_NAME "qv2ray")
-
-if(ANDROID)
-    qvlog(ANDROID_EXTRA_LIBS)
-    set_property(TARGET qv2ray PROPERTY QT_ANDROID_EXTRA_LIBS ${ANDROID_EXTRA_LIBS})
-    set_property(TARGET qv2ray PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR ${CMAKE_SOURCE_DIR}/assets/android)
-endif()
 
 target_include_directories(qv2ray PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -435,7 +309,6 @@ target_include_directories(qv2ray PRIVATE
 target_link_libraries(qv2ray PUBLIC
     qv2ray_baselib
     ${QNODEEDITOR_LIBRARY}
-    ${QV2RAY_PLATFORM_LIBS}
     ${QV2RAY_QRENCODE_LIBRARY}
     )
 
@@ -443,7 +316,7 @@ target_link_libraries(qv2ray PUBLIC
 # ==================================================================================
 # Precompiled Qt headers
 # ==================================================================================
-if(QV2RAY_USE_QWIDGET AND NOT CMAKE_VERSION VERSION_LESS "3.16")
+if(NOT CMAKE_VERSION VERSION_LESS "3.16")
     target_precompile_headers(qv2ray_baselib PRIVATE <QtCore> <QtNetwork>)
     target_precompile_headers(qv2ray PRIVATE <QtWidgets> <QtNetwork>)
     set(QV2RAY_PCH_TARGETS qv2ray_baselib qv2ray)
@@ -470,13 +343,7 @@ endif()
 # ==================================================================================
 # Platform-dependent installation process and deployment
 # ==================================================================================
-if(APPLE)
-    include(cmake/platforms/macos.cmake)
-elseif(UNIX AND NOT APPLE AND NOT WIN32 AND NOT ANDROID)
-    include(cmake/platforms/linux.cmake)
-elseif(WIN32)
-    include(cmake/platforms/windows.cmake)
-endif()
+include(cmake/platforms/macos.cmake)
 
 
 # ==================================================================================

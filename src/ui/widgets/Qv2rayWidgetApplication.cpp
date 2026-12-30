@@ -13,10 +13,6 @@
 #include <QUrl>
 #include <QUrlQuery>
 
-#ifdef Q_OS_WIN
-#include <Winbase.h>
-#endif
-
 #define QV_MODULE_NAME "WidgetApplication"
 
 constexpr auto QV2RAY_WIDGETUI_STATE_FILENAME = "UIState.json";
@@ -153,7 +149,6 @@ Qv2rayExitReason Qv2rayWidgetApplication::runQv2rayInternal()
             }
         }
     }
-#ifdef Q_OS_MACOS
     connect(this, &QApplication::applicationStateChanged, [this](Qt::ApplicationState state) {
         switch (state)
         {
@@ -169,7 +164,6 @@ Qv2rayExitReason Qv2rayWidgetApplication::runQv2rayInternal()
             case Qt::ApplicationSuspended: break;
         }
     });
-#endif
     isInitialized = true;
     return (Qv2rayExitReason) exec();
 }
