@@ -7,7 +7,7 @@
 <p align="center">内置 Xray 核心的 Qv2ray，只面向 Apple 芯片 Mac</p>
 
 <p align="center">
-  <a href="https://github.com/imvmi/Qv2ray/actions/workflows/macos-arm64.yml"><img src="https://github.com/imvmi/Qv2ray/actions/workflows/macos-arm64.yml/badge.svg?branch=dev" alt="macOS arm64 DMG" /></a>
+  <a href="https://github.com/imvmi/Qv2ray/releases"><img src="https://img.shields.io/github/v/release/imvmi/Qv2ray" alt="Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License: GPL v3" /></a>
 </p>
 
@@ -45,7 +45,7 @@ Xray 已移除 HTTP/2 传输、QUIC 传输和旧版 XTLS（`security: xtls`）�
 
 需要 Apple 芯片的 Mac 和 macOS 13 或更高版本，不支持 Intel Mac。
 
-1. 获取 DMG。目前没有正式版本，可以登录 GitHub 后打开 [Actions](https://github.com/imvmi/Qv2ray/actions/workflows/macos-arm64.yml) 中成功的构建，下载 `Qv2ray-macOS-arm64`，或者[自行构建](#构建)。
+1. 从 [Releases](https://github.com/imvmi/Qv2ray/releases) 下载 DMG。目前还没有正式版本，发布前需要[自行构建](#构建)。
 2. 打开 DMG，把 `qv2ray.app` 拖到“应用程序”。
 3. DMG 使用 ad-hoc 签名，没有经过 Apple 公证。如果首次打开时被系统拦截，请在“系统设置 → 隐私与安全性”中选择“仍要打开”，或执行：
 
@@ -77,11 +77,21 @@ QT_ROOT_DIR=~/Qt/6.8.3/macos ./scripts/build-macos-arm64.sh
 
 ### CI
 
-[`macos-arm64.yml`](.github/workflows/macos-arm64.yml) 是唯一的工作流。推送到 `dev`、创建或更新 PR 时，它会构建并检查 DMG；发布 Release 时，还会把 DMG 和 SHA-256 校验文件附加到该 Release。
+[`macos-arm64.yml`](.github/workflows/macos-arm64.yml) 是唯一的工作流，只在创建标签时运行。它会构建 DMG，检查架构、依赖和签名，在 Apple 芯片机器上试着启动，全部通过后把 DMG 和 SHA-256 校验文件上传到标签对应的 Release。推送到分支或创建 PR 不会触发构建，合并前请在本地构建检查。
 
 ### 发布新版本
 
-应用的“检查更新”读取[本仓库的 Releases](https://github.com/imvmi/Qv2ray/releases)。发布时先修改 [`makespec/VERSION`](makespec/VERSION)，再用对应的标签（例如 `v2.8.0`）创建 Release。版本号必须高于用户已安装的版本，应用才会提示更新。
+1. 修改 [`makespec/VERSION`](makespec/VERSION) 并合并到 `dev`。版本号必须高于用户已安装的版本，应用的“检查更新”才会提示。
+2. 在 `dev` 的最新提交上创建并推送标签，标签是 `v` 加版本号：
+
+   ```bash
+   git tag v2.8.0
+   git push origin v2.8.0
+   ```
+
+3. 等待 [CI](https://github.com/imvmi/Qv2ray/actions/workflows/macos-arm64.yml) 完成。对应的 Release 不存在时会自动创建，也可以直接在 GitHub 上创建带新标签的 Release。
+
+标签与 `makespec` 中的版本号不一致时，CI 会立即报错，不会构建。预发布版本在 [`makespec/VERSIONSUFFIX`](makespec/VERSIONSUFFIX) 中填写后缀，例如 `-beta.1`，标签相应为 `v2.8.0-beta.1`，自动创建的 Release 会标记为预发布。
 
 ## 目录结构
 
