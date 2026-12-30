@@ -67,7 +67,7 @@ brew install cmake ninja node pkg-config
 QT_ROOT_DIR=~/Qt/6.8.3/macos ./scripts/build-macos-arm64.sh
 ```
 
-结果是 `build-macos-arm64/Qv2ray.dmg`。脚本会下载 vcpkg 并编译 gRPC，所以首次构建较慢；它还会下载官方的 Xray 并核对 SHA-256。Xray 的版本由脚本中的 `XRAY_VERSION` 指定。
+结果是 `build-macos-arm64/Qv2ray.dmg`。脚本会下载官方的 Xray 并核对 SHA-256；更换 Xray 版本时，需要同时修改脚本中的 `XRAY_VERSION` 和 `XRAY_SHA256`。
 
 在 Apple 芯片 Mac 上，可以用下面的命令检查 DMG 的架构、依赖和签名，并试着启动应用：
 
