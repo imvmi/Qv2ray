@@ -2015,7 +2015,7 @@ This option may be useful for some desktop environments without tray support.</s
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Disable gRPC API subsystem</source>
+        <source>Disable traffic statistics</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

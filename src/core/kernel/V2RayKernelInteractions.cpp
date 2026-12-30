@@ -254,8 +254,6 @@ namespace Qv2ray::core::kernel
             for (const auto &item : root[isOutbound ? "outbounds" : "inbounds"].toArray())
             {
                 const auto tag = item.toObject()["tag"].toString("");
-                if (tag == API_TAG_INBOUND)
-                    continue;
                 if (tag.isEmpty())
                 {
                     LOG("Ignored inbound with empty tag.");

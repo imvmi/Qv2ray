@@ -410,34 +410,15 @@ namespace Qv2ray::core::handler
             // Stats
             root.insert("stats", QJsonObject());
             //
-            // Routes
-            QJsonObject routing = root["routing"].toObject();
-            QJsonArray routingRules = routing["rules"].toArray();
-            const static QJsonObject APIRouteRoot{ { "type", "field" },                //
-                                                   { "outboundTag", API_TAG_DEFAULT }, //
-                                                   { "inboundTag", QJsonArray{ API_TAG_INBOUND } } };
-            routingRules.push_front(APIRouteRoot);
-            routing["rules"] = routingRules;
-            root["routing"] = routing;
-            //
             // Policy
             QJsonIO::SetValue(root, true, "policy", "system", "statsInboundUplink");
             QJsonIO::SetValue(root, true, "policy", "system", "statsInboundDownlink");
             QJsonIO::SetValue(root, true, "policy", "system", "statsOutboundUplink");
             QJsonIO::SetValue(root, true, "policy", "system", "statsOutboundDownlink");
             //
-            // Inbounds
-            INBOUNDS inbounds(root["inbounds"].toArray());
-            static const QJsonObject fakeDocodemoDoor{ { "address", "127.0.0.1" } };
-            const auto apiInboundsRoot = GenerateInboundEntry(API_TAG_INBOUND, "dokodemo-door",    //
-                                                              "127.0.0.1",                         //
-                                                              GlobalConfig.kernelConfig.statsPort, //
-                                                              INBOUNDSETTING(fakeDocodemoDoor));
-            inbounds.push_front(apiInboundsRoot);
-            root["inbounds"] = inbounds;
-            //
-            // API
-            root["api"] = GenerateAPIEntry(API_TAG_DEFAULT);
+            // Serves the statistics over HTTP, see APIBackend.
+            root["metrics"] = QJsonObject{ { "tag", API_TAG_DEFAULT }, //
+                                           { "listen", "127.0.0.1:" + QString::number(GlobalConfig.kernelConfig.statsPort) } };
         }
 
         return root;

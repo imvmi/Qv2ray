@@ -187,7 +187,7 @@ bool Qv2rayPlatformApplication::parseCommandLine(QString *errorMessage, bool *ca
     }
     QCommandLineParser parser;
     //
-    QCommandLineOption noAPIOption("noAPI", QObject::tr("Disable gRPC API subsystem"));
+    QCommandLineOption noAPIOption("noAPI", QObject::tr("Disable traffic statistics"));
     QCommandLineOption noPluginsOption("noPlugin", QObject::tr("Disable plugins feature"));
     QCommandLineOption debugLogOption("debug", QObject::tr("Enable debug output"));
     QCommandLineOption noAutoConnectionOption("noAutoConnection", QObject::tr("Do not automatically connect"));

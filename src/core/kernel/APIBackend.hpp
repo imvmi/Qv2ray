@@ -1,27 +1,12 @@
 #pragma once
 #include "base/Qv2rayBase.hpp"
 
-// gRPC and abseil use these names as identifiers or macros.
-#pragma push_macro("signals")
-#pragma push_macro("slots")
-#pragma push_macro("emit")
-#pragma push_macro("LOG")
-#pragma push_macro("DEBUG")
-#undef signals
-#undef slots
-#undef emit
-#undef LOG
-#undef DEBUG
-#include "v2ray_api.grpc.pb.h"
+#include <QNetworkAccessManager>
+#include <QTimer>
 
-#include <grpcpp/grpcpp.h>
-#pragma pop_macro("DEBUG")
-#pragma pop_macro("LOG")
-#pragma pop_macro("emit")
-#pragma pop_macro("slots")
-#pragma pop_macro("signals")
+class QNetworkReply;
 
-// Check 10 times before telling user that API has failed.
+// Give up after this many failed requests in a row.
 constexpr auto QV2RAY_API_CALL_FAILEDCHECK_THRESHOLD = 30;
 
 namespace Qv2ray::core::kernel
@@ -35,13 +20,14 @@ namespace Qv2ray::core::kernel
     typedef std::map<QString, APIConfigObject> QvAPITagProtocolConfig;
     typedef std::map<StatisticsType, QStringList> QvAPIDataTypeConfig;
 
+    // Polls the traffic counters of the core, from the "metrics" endpoint that RouteHandler adds to the config.
     class APIWorker : public QObject
     {
         Q_OBJECT
 
       public:
-        APIWorker();
-        ~APIWorker();
+        explicit APIWorker(QObject *parent = nullptr);
+        ~APIWorker() override;
         void StartAPI(const QMap<bool, QMap<QString, QString>> &tagProtocolPair);
         void StopAPI();
 
@@ -49,18 +35,18 @@ namespace Qv2ray::core::kernel
         void onAPIDataReady(const QMap<StatisticsType, QvStatsSpeed> &data);
         void OnAPIErrored(const QString &err);
 
-      private slots:
-        void process();
-
       private:
-        qint64 CallStatsAPIByName(const QString &name);
+        void RequestStats();
+        void OnReplyFinished(QNetworkReply *reply);
+        QMap<StatisticsType, QvStatsSpeed> CalculateSpeed(const QJsonObject &stats);
+
         QvAPITagProtocolConfig tagProtocolConfig;
-        QThread *workThread;
-        //
-        bool started = false;
-        bool running = false;
-        std::shared_ptr<::grpc::Channel> grpc_channel;
-        std::unique_ptr<::v2ray::core::app::stats::command::StatsService::Stub> stats_service_stub;
+        // The counters only ever grow, so remember the values of the previous request.
+        QMap<QString, qint64> lastValues;
+        QNetworkAccessManager accessManager;
+        QTimer timer;
+        QNetworkReply *currentReply = nullptr;
+        int apiFailCounter = 0;
     };
 } // namespace Qv2ray::core::kernel
 

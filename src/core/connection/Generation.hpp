@@ -18,11 +18,6 @@ namespace Qv2ray::core::connection::generation
         ROUTING GenerateRoutes(bool enableProxy, bool bypassCN, bool bypassLAN, const QString &outboundTag, const QvConfig_Route &routeConfig);
     } // namespace routing
 
-    namespace misc
-    {
-        QJsonObject GenerateAPIEntry(const QString &tag, bool withHandler = true, bool withLogger = true, bool withStats = true);
-    } // namespace misc
-
     namespace inbounds
     {
         INBOUNDSETTING GenerateDokodemoIN(const QString &address, int port, const QString &network, int timeout = 0, bool followRedirect = false);
@@ -74,4 +69,3 @@ using namespace Qv2ray::core::connection::generation::filters;
 using namespace Qv2ray::core::connection::generation::inbounds;
 using namespace Qv2ray::core::connection::generation::outbounds;
 using namespace Qv2ray::core::connection::generation::routing;
-using namespace Qv2ray::core::connection::generation::misc;

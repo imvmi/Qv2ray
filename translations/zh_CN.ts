@@ -2036,8 +2036,8 @@ This option may be useful for some desktop environments without tray support.</s
       <translation>链条</translation>
     </message>
     <message>
-      <source>Disable gRPC API subsystem</source>
-      <translation>禁用 gRPC API 子系统</translation>
+      <source>Disable traffic statistics</source>
+      <translation>禁用流量统计</translation>
     </message>
     <message>
       <source>Disable plugins feature</source>
