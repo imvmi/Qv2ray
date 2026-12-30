@@ -14,21 +14,22 @@ class StreamSettingsWidget
 
   public:
     explicit StreamSettingsWidget(QWidget *parent = nullptr);
-    void SetStreamObject(const StreamSettingsObject &sso);
-    StreamSettingsObject GetStreamSettings() const;
+    void SetStreamSettings(const QJsonObject &settings);
+    // Contains everything from SetStreamSettings which this widget has no option for.
+    QJsonObject GetStreamSettings() const;
 
   private slots:
     void on_transportCombo_currentIndexChanged(int arg1);
 
-    // Domain Socket
-    void on_dsPathTxt_textEdited(const QString &arg1);
+    // XHTTP
+    void on_xhttpHostTxt_textEdited(const QString &arg1);
+    void on_xhttpPathTxt_textEdited(const QString &arg1);
+    void on_xhttpModeCB_currentIndexChanged(int arg1);
+    void on_xhttpExtraTxt_textChanged();
 
-    // HTTP
-    void on_httpHostTxt_textChanged();
-    void on_httpPathTxt_textEdited(const QString &arg1);
-    void on_httpMethodCB_currentTextChanged(const QString &arg1);
-    void on_httpHeadersEditBtn_clicked();
-    void on_httpHeadersDefBtn_clicked();
+    // HTTPUpgrade
+    void on_httpupgradeHostTxt_textEdited(const QString &arg1);
+    void on_httpupgradePathTxt_textEdited(const QString &arg1);
 
     // KCP
     void on_kcpCongestionCB_stateChanged(int arg1);
@@ -41,19 +42,26 @@ class StreamSettingsWidget
     void on_kcpUploadCapacSB_valueChanged(int arg1);
     void on_kcpWriteBufferSB_valueChanged(int arg1);
 
-    // QUIC
-    void on_quicHeaderTypeCB_currentIndexChanged(int arg1);
-    void on_quicKeyTxt_textEdited(const QString &arg1);
-    void on_quicSecurityCB_currentIndexChanged(int arg1);
-
-    // TLS/XTLS
-    void on_allowInsecureCB_stateChanged(int arg1);
-    void on_alpnTxt_textEdited(const QString &arg1);
-    void on_enableSessionResumptionCB_stateChanged(int arg1);
+    // Security
     void on_securityTypeCB_currentIndexChanged(int arg1);
+
+    // TLS
     void on_serverNameTxt_textEdited(const QString &arg1);
+    void on_fingerprintCB_currentTextChanged(const QString &arg1);
+    void on_alpnTxt_textEdited(const QString &arg1);
+    void on_pinnedPeerCertSha256Txt_textChanged(const QString &arg1);
+    void on_verifyPeerCertByNameTxt_textEdited(const QString &arg1);
+    void on_echConfigListTxt_textEdited(const QString &arg1);
+    void on_enableSessionResumptionCB_stateChanged(int arg1);
     void on_disableSystemRoot_stateChanged(int arg1);
-    void on_openCertEditorBtn_clicked();
+
+    // REALITY
+    void on_realityServerNameTxt_textEdited(const QString &arg1);
+    void on_realityFingerprintCB_currentTextChanged(const QString &arg1);
+    void on_realityPublicKeyTxt_textChanged(const QString &arg1);
+    void on_realityShortIdTxt_textChanged(const QString &arg1);
+    void on_realitySpiderXTxt_textEdited(const QString &arg1);
+    void on_realityMldsa65VerifyTxt_textEdited(const QString &arg1);
 
     // TCP
     void on_tcpFastOpenCB_stateChanged(int arg1);
@@ -72,16 +80,20 @@ class StreamSettingsWidget
     void on_wsHeadersTxt_textChanged();
     void on_wsPathTxt_textEdited(const QString &arg1);
     void on_wsEarlyDataSB_valueChanged(int arg1);
-    void on_wsBrowserForwardCB_stateChanged(int arg1);
-    void on_wsEarlyDataHeaderNameCB_currentIndexChanged(int arg1);
 
     // gRPC
     void on_grpcServiceNameTxt_textEdited(const QString &arg1);
+    void on_grpcAuthorityTxt_textEdited(const QString &arg1);
     void on_grpcModeCB_currentIndexChanged(int arg1);
-    //
-    void on_pinnedPeerCertificateChainSha256Btn_clicked();
 
   private:
     QvMessageBusSlotDecl;
+    void UpdateNotice();
+
+    // The settings as they were given, and the part of them which this widget understands.
+    QJsonObject originalSettings;
+    QJsonObject originalKnownSettings;
     StreamSettingsObject stream;
+    QJsonObject xhttpExtra;
+    bool isLoading = false;
 };

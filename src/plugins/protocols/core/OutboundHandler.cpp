@@ -2,6 +2,7 @@
 
 #include "3rdparty/QJsonStruct/QJsonIO.hpp"
 
+#include <QJsonDocument>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -83,102 +84,109 @@ const QString BuiltinSerializer::SerializeOutbound(const QString &protocol, cons
         url.setPort(QJsonIO::GetValue(obj, { "vnext", 0, "port" }).toInt());
         url.setUserName(QJsonIO::GetValue(obj, { "vnext", 0, "users", 0, "id" }).toString());
 
-        // -------- COMMON INFORMATION --------
         QUrlQuery query;
+        const auto addItem = [&query](const QString &key, const QString &value) {
+            if (!value.isEmpty())
+                query.addQueryItem(key, QUrl::toPercentEncoding(value));
+        };
+        const auto streamValue = [&objStream](const QString &object, const QString &field) {
+            return QJsonIO::GetValue(objStream, { object, field });
+        };
+        const auto joinArray = [](const QJsonValue &value) {
+            QStringList list;
+            for (const auto item : value.toArray())
+                if (const auto string = item.toString(); !string.isEmpty())
+                    list << string;
+            return list.join(",");
+        };
+        const auto addJson = [&addItem](const QString &key, const QJsonValue &value) {
+            if (const auto object = value.toObject(); !object.isEmpty())
+                addItem(key, QJsonDocument(object).toJson(QJsonDocument::Compact));
+        };
+
+        // -------- COMMON INFORMATION --------
         const auto encryption = QJsonIO::GetValue(obj, { "vnext", 0, "users", 0, "encryption" }).toString("none");
         if (encryption != "none")
-            query.addQueryItem("encryption", encryption);
+            addItem("encryption", encryption);
+        addItem("flow", QJsonIO::GetValue(obj, { "vnext", 0, "users", 0, "flow" }).toString());
 
-        const auto network = QJsonIO::GetValue(objStream, "network").toString("tcp");
+        auto network = objStream["network"].toString("tcp");
+        if (network == "raw")
+            network = "tcp";
+        else if (network == "splithttp")
+            network = "xhttp";
         if (network != "tcp")
-            query.addQueryItem("type", network);
+            addItem("type", network);
 
-        const auto security = QJsonIO::GetValue(objStream, "security").toString("none");
+        const auto security = objStream["security"].toString("none");
         if (security != "none")
-            query.addQueryItem("security", security);
+            addItem("security", security);
 
         // -------- TRANSPORT RELATED --------
-        if (network == "kcp")
+        if (network == "tcp")
         {
-            const auto seed = QJsonIO::GetValue(objStream, { "kcpSettings", "seed" }).toString();
-            if (!seed.isEmpty())
-                query.addQueryItem("seed", QUrl::toPercentEncoding(seed));
-
+            const auto header = streamValue("tcpSettings", "header").toObject();
+            if (header["type"].toString() == "http")
+            {
+                addItem("headerType", "http");
+                addItem("path", joinArray(QJsonIO::GetValue(header, { "request", "path" })));
+                addItem("host", joinArray(QJsonIO::GetValue(header, { "request", "headers", "Host" })));
+            }
+        }
+        else if (network == "kcp")
+        {
+            addItem("seed", streamValue("kcpSettings", "seed").toString());
             const auto headerType = QJsonIO::GetValue(objStream, { "kcpSettings", "header", "type" }).toString("none");
             if (headerType != "none")
-                query.addQueryItem("headerType", headerType);
-        }
-        else if (network == "http")
-        {
-            const auto path = QJsonIO::GetValue(objStream, { "httpSettings", "path" }).toString("/");
-            query.addQueryItem("path", QUrl::toPercentEncoding(path));
-
-            const auto hosts = QJsonIO::GetValue(objStream, { "httpSettings", "host" }).toArray();
-            QStringList hostList;
-            for (const auto item : hosts)
-            {
-                const auto host = item.toString();
-                if (!host.isEmpty())
-                    hostList << host;
-            }
-            query.addQueryItem("host", QUrl::toPercentEncoding(hostList.join(",")));
+                addItem("headerType", headerType);
         }
         else if (network == "ws")
         {
-            const auto path = QJsonIO::GetValue(objStream, { "wsSettings", "path" }).toString("/");
-            query.addQueryItem("path", QUrl::toPercentEncoding(path));
-
+            addItem("path", streamValue("wsSettings", "path").toString("/"));
             const auto host = QJsonIO::GetValue(objStream, { "wsSettings", "headers", "Host" }).toString();
-            query.addQueryItem("host", host);
+            addItem("host", host.isEmpty() ? streamValue("wsSettings", "host").toString() : host);
         }
-        else if (network == "quic")
+        else if (network == "httpupgrade")
         {
-            const auto quicSecurity = QJsonIO::GetValue(objStream, { "quicSettings", "security" }).toString("none");
-            if (quicSecurity != "none")
-            {
-                query.addQueryItem("quicSecurity", quicSecurity);
-
-                const auto key = QJsonIO::GetValue(objStream, { "quicSettings", "key" }).toString();
-                query.addQueryItem("key", QUrl::toPercentEncoding(key));
-
-                const auto headerType = QJsonIO::GetValue(objStream, { "quicSettings", "header", "type" }).toString("none");
-                if (headerType != "none")
-                    query.addQueryItem("headerType", headerType);
-            }
+            addItem("path", streamValue("httpupgradeSettings", "path").toString("/"));
+            addItem("host", streamValue("httpupgradeSettings", "host").toString());
+        }
+        else if (network == "xhttp")
+        {
+            addItem("path", streamValue("xhttpSettings", "path").toString("/"));
+            addItem("host", streamValue("xhttpSettings", "host").toString());
+            addItem("mode", streamValue("xhttpSettings", "mode").toString());
+            addJson("extra", streamValue("xhttpSettings", "extra"));
         }
         else if (network == "grpc")
         {
-            const auto serviceName = QJsonIO::GetValue(objStream, { "grpcSettings", "serviceName" }).toString("GunService");
-            if (serviceName != "GunService")
-                query.addQueryItem("serviceName", QUrl::toPercentEncoding(serviceName));
-
-            const auto multiMode = QJsonIO::GetValue(objStream, { "grpcSettings", "multiMode" }).toBool(false);
-            if (multiMode)
-                query.addQueryItem("mode", "multi");
+            addItem("serviceName", streamValue("grpcSettings", "serviceName").toString());
+            addItem("authority", streamValue("grpcSettings", "authority").toString());
+            if (streamValue("grpcSettings", "multiMode").toBool(false))
+                addItem("mode", "multi");
         }
-        // -------- TLS RELATED --------
-        const auto tlsKey = security == "xtls" ? "xtlsSettings" : "tlsSettings";
+        addJson("fm", objStream["finalmask"]);
 
-        const auto sni = QJsonIO::GetValue(objStream, { tlsKey, "serverName" }).toString();
-        if (!sni.isEmpty())
-            query.addQueryItem("sni", sni);
-
-        // ALPN
-        const auto alpnArray = QJsonIO::GetValue(objStream, { tlsKey, "alpn" }).toArray();
-        QStringList alpnList;
-        for (const auto v : alpnArray)
+        // -------- SECURITY RELATED --------
+        if (security == "tls")
         {
-            const auto alpn = v.toString();
-            if (!alpn.isEmpty())
-                alpnList << alpn;
+            addItem("sni", streamValue("tlsSettings", "serverName").toString());
+            addItem("fp", streamValue("tlsSettings", "fingerprint").toString());
+            addItem("alpn", joinArray(streamValue("tlsSettings", "alpn")));
+            addItem("pcs", streamValue("tlsSettings", "pinnedPeerCertSha256").toString());
+            addItem("vcn", streamValue("tlsSettings", "verifyPeerCertByName").toString());
+            addItem("ech", streamValue("tlsSettings", "echConfigList").toString());
         }
-        query.addQueryItem("alpn", QUrl::toPercentEncoding(alpnList.join(",")));
-
-        // -------- XTLS Flow --------
-        if (security == "xtls")
+        else if (security == "reality")
         {
-            const auto flow = QJsonIO::GetValue(obj, "vnext", 0, "users", 0, "flow").toString();
-            query.addQueryItem("flow", flow);
+            // Xray also accepts the newer name "password" for the public key.
+            const auto password = streamValue("realitySettings", "password").toString();
+            addItem("sni", streamValue("realitySettings", "serverName").toString());
+            addItem("fp", streamValue("realitySettings", "fingerprint").toString("chrome"));
+            addItem("pbk", password.isEmpty() ? streamValue("realitySettings", "publicKey").toString() : password);
+            addItem("sid", streamValue("realitySettings", "shortId").toString());
+            addItem("spx", streamValue("realitySettings", "spiderX").toString());
+            addItem("pqv", streamValue("realitySettings", "mldsa65Verify").toString());
         }
 
         // ======== END OF QUERY ========

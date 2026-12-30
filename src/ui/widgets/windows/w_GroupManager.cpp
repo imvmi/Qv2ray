@@ -130,6 +130,7 @@ void GroupManager::onRCMExportConnectionTriggered()
             //
             // Apply export filter
             exportConnectionFilter(root);
+            XrayCompatibilityFilter(root);
             //
             if (filePath.endsWith(".json"))
             {
@@ -152,6 +153,7 @@ void GroupManager::onRCMExportConnectionTriggered()
                 //
                 // Apply export filter
                 exportConnectionFilter(root);
+                XrayCompatibilityFilter(root);
                 //
                 const auto fileName = RemoveInvalidFileName(GetDisplayName(id)) + ".json";
                 StringToFile(JsonToString(root), path + "/" + fileName);

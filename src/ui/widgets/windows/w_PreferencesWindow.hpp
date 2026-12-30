@@ -144,8 +144,6 @@ class PreferencesWindow
     void on_httpOverrideFakeDNSOthersCB_stateChanged(int arg1);
     void on_tproxyOverrideFakeDNSCB_stateChanged(int arg1);
     void on_tproxyOverrideFakeDNSOthersCB_stateChanged(int arg1);
-    void on_browserForwarderAddressTxt_textEdited(const QString &arg1);
-    void on_browserForwarderPortSB_valueChanged(int arg1);
 
   private:
     DnsSettingsWidget *dnsSettingsWidget;
