@@ -79,6 +79,10 @@ QT_ROOT_DIR=~/Qt/6.8.3/macos ./scripts/build-macos-arm64.sh
 
 [`macos-arm64.yml`](.github/workflows/macos-arm64.yml) 是唯一的工作流。推送到 `dev`、创建或更新 PR 时，它会构建并检查 DMG；发布 Release 时，还会把 DMG 和 SHA-256 校验文件附加到该 Release。
 
+### 发布新版本
+
+应用的“检查更新”读取[本仓库的 Releases](https://github.com/imvmi/Qv2ray/releases)。发布时先修改 [`makespec/VERSION`](makespec/VERSION)，再用对应的标签（例如 `v2.8.0`）创建 Release。版本号必须高于用户已安装的版本，应用才会提示更新。
+
 ## 目录结构
 
 | 路径 | 内容 |
