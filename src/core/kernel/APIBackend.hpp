@@ -1,8 +1,25 @@
 #pragma once
 #include "base/Qv2rayBase.hpp"
+
+// gRPC and abseil use these names as identifiers or macros.
+#pragma push_macro("signals")
+#pragma push_macro("slots")
+#pragma push_macro("emit")
+#pragma push_macro("LOG")
+#pragma push_macro("DEBUG")
+#undef signals
+#undef slots
+#undef emit
+#undef LOG
+#undef DEBUG
 #include "v2ray_api.grpc.pb.h"
 
-#include <grpc++/grpc++.h>
+#include <grpcpp/grpcpp.h>
+#pragma pop_macro("DEBUG")
+#pragma pop_macro("LOG")
+#pragma pop_macro("emit")
+#pragma pop_macro("slots")
+#pragma pop_macro("signals")
 
 // Check 10 times before telling user that API has failed.
 constexpr auto QV2RAY_API_CALL_FAILEDCHECK_THRESHOLD = 30;

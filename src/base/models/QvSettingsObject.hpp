@@ -46,7 +46,11 @@ namespace Qv2ray::base::config
 #ifdef Q_OS_WIN
         QString theme = "windowsvista";
 #elif defined(Q_OS_MACOS)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        QString theme = "macOS";
+#else
         QString theme = "macintosh";
+#endif
 #else
         QString theme = "Fusion";
 #endif

@@ -26,11 +26,26 @@ gcc 写于 8 月 17 日
 
 ## Availability & CI/CD Status
 
-[![Snap Status](https://img.shields.io/travis/com/Qv2ray/Qv2ray?label=snapcraft-travis&logo=github)](https://travis-ci.com/Qv2ray/Qv2ray)
-[![Qv2ray build debian package](https://github.com/Qv2ray/Qv2ray/actions/workflows/deb.yml/badge.svg)](https://github.com/Qv2ray/Qv2ray/actions/workflows/deb.yml)
-[![Qv2ray Windows Installer](https://github.com/Qv2ray/Qv2ray/actions/workflows/nsis.yml/badge.svg)](https://github.com/Qv2ray/Qv2ray/actions/workflows/nsis.yml)
-[![Qv2ray build matrix - cmake](https://github.com/Qv2ray/Qv2ray/actions/workflows/build-qv2ray-cmake.yml/badge.svg)](https://github.com/Qv2ray/Qv2ray/actions/workflows/build-qv2ray-cmake.yml)
-[![Qv2ray build matrix - Qt6](https://github.com/Qv2ray/Qv2ray/actions/workflows/build-qv2ray-qt6.yml/badge.svg)](https://github.com/Qv2ray/Qv2ray/actions/workflows/build-qv2ray-qt6.yml)
+[![macOS arm64 DMG](https://github.com/imvmi/Qv2ray/actions/workflows/macos-arm64.yml/badge.svg)](https://github.com/imvmi/Qv2ray/actions/workflows/macos-arm64.yml)
+
+### macOS (Apple 芯片)
+
+本仓库的 CI 只构建 Apple 芯片 (arm64) 的 DMG，要求 macOS 12 或更高版本。在 Mac 上本地构建：
+
+```bash
+git submodule update --init --recursive
+brew install cmake ninja node pkg-config
+# 安装 Qt 6.8 或更高版本后，将 QT_ROOT_DIR 指向其 macos 目录
+QT_ROOT_DIR=~/Qt/6.8.3/macos ./scripts/build-macos-arm64.sh
+```
+
+DMG 使用 ad-hoc 签名，没有经过 Apple 公证。首次打开如果被系统拦截，请在“系统设置 → 隐私与安全性”中选择“仍要打开”，或执行：
+
+```bash
+xattr -dr com.apple.quarantine /Applications/qv2ray.app
+```
+
+Qv2ray 不包含 V2Ray 核心，默认使用 `brew install v2ray` 安装的 arm64 核心，也可以在首选项中指定其他路径。
 
 <table>
  <tr>

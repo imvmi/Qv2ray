@@ -16,6 +16,11 @@ target_include_directories(qv2ray PRIVATE
 set(MACOSX_ICON "${CMAKE_SOURCE_DIR}/assets/icons/qv2ray.icns")
 set(MACOSX_PLIST "${CMAKE_SOURCE_DIR}/assets/MacOSXBundleInfo.plist.in")
 
+if(CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(QV2RAY_PLIST_MINIMUM_SYSTEM "<key>LSMinimumSystemVersion</key>
+	<string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string>")
+endif()
+
 set_source_files_properties(${QV2RAY_QM_FILES}
     PROPERTIES
     MACOSX_PACKAGE_LOCATION Resources/lang
@@ -45,14 +50,33 @@ install(TARGETS qv2ray
     BUNDLE  DESTINATION .   COMPONENT Runtime
     RUNTIME DESTINATION bin COMPONENT Runtime
     )
-set(APPS "\${CMAKE_INSTALL_PREFIX}/qv2ray.app")
 include(cmake/deployment.cmake)
 
 if(QV2RAY_AUTO_DEPLOY)
-    if(QV2RAY_QT6)
-        set(QV2RAY_QtX_DIR ${Qt6_DIR})
-    else()
-        set(QV2RAY_QtX_DIR ${Qt5_DIR})
-    endif()
-    add_custom_command(TARGET qv2ray POST_BUILD COMMAND ${QV2RAY_QtX_DIR}/../../../bin/macdeployqt ${CMAKE_BINARY_DIR}/qv2ray.app)
+    # Let macdeployqt resolve the Qt frameworks through the rpath.
+    # It replaces this rpath with one inside the bundle.
+    set_target_properties(qv2ray PROPERTIES INSTALL_RPATH_USE_LINK_PATH TRUE)
+
+    get_target_property(QV2RAY_QMAKE_EXECUTABLE ${QV_QT_LIBNAME}::qmake IMPORTED_LOCATION)
+    get_filename_component(QV2RAY_QT_BIN_DIR "${QV2RAY_QMAKE_EXECUTABLE}" DIRECTORY)
+    find_program(MACDEPLOYQT_EXECUTABLE macdeployqt HINTS "${QV2RAY_QT_BIN_DIR}" REQUIRED)
+
+    # Apple Silicon refuses to run code without a valid signature, and macdeployqt modifies
+    # the binaries, so an ad-hoc signature must be applied as the very last step.
+    # Plugins are in Resources, where "codesign --deep" doesn't look for code.
+    install(CODE "
+        set(QV2RAY_APP \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/qv2ray.app\")
+        function(qv2ray_run)
+            execute_process(COMMAND \${ARGV} RESULT_VARIABLE result)
+            if(NOT result EQUAL 0)
+                message(FATAL_ERROR \"Command failed (\${result}): \${ARGV}\")
+            endif()
+        endfunction()
+        qv2ray_run(\"${MACDEPLOYQT_EXECUTABLE}\" \"\${QV2RAY_APP}\" -verbose=1)
+        file(GLOB QV2RAY_BUNDLED_PLUGINS \"\${QV2RAY_APP}/Contents/Resources/plugins/*\")
+        foreach(plugin \${QV2RAY_BUNDLED_PLUGINS})
+            qv2ray_run(codesign --force --sign - \"\${plugin}\")
+        endforeach()
+        qv2ray_run(codesign --force --deep --sign - \"\${QV2RAY_APP}\")
+        " COMPONENT Runtime)
 endif()

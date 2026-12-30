@@ -57,6 +57,12 @@ endif()
 
 include(CPack)
 
+# The macOS bundle is deployed and signed in cmake/platforms/macos.cmake.
+# Changing it afterwards would invalidate its signature.
+if(APPLE)
+    return()
+endif()
+
 # Directories to look for dependencies
 set(DIRS "${CMAKE_BINARY_DIR}")
 

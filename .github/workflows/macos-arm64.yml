@@ -1,0 +1,90 @@
+name: macOS arm64 DMG
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: 6.8.3
+
+jobs:
+  build:
+    # Qt 6.8 links the AGL framework, which the macOS 26 SDK no longer has.
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      _QV2RAY_BUILD_INFO_: Qv2ray built from GitHub Actions
+      _QV2RAY_BUILD_EXTRA_INFO_: ${{ github.sha }}-macos-arm64
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-cache
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Restore vcpkg packages
+        id: vcpkg-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .vcpkg-cache
+          key: vcpkg-arm64-${{ hashFiles('scripts/build-macos-arm64.sh', 'cmake/vcpkg-triplets/*') }}-${{ github.run_id }}
+          restore-keys: |
+            vcpkg-arm64-${{ hashFiles('scripts/build-macos-arm64.sh', 'cmake/vcpkg-triplets/*') }}-
+            vcpkg-arm64-
+      - name: Install build tools
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          for tool in ninja pkgconf; do brew list "$tool" >/dev/null 2>&1 || brew install "$tool"; done
+      - name: Build
+        # The runner image may set VCPKG_ROOT to its own, unpinned copy.
+        run: env -u VCPKG_ROOT ./scripts/build-macos-arm64.sh
+      - name: Save vcpkg packages
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: .vcpkg-cache
+          key: ${{ steps.vcpkg-cache.outputs.cache-primary-key }}
+      - name: Verify
+        # Hide the Qt installation, so that the app must use what it bundles.
+        run: |
+          mv "$QT_ROOT_DIR" "$QT_ROOT_DIR.hidden"
+          trap 'mv "$QT_ROOT_DIR.hidden" "$QT_ROOT_DIR"' EXIT
+          ./scripts/verify-macos-arm64.sh build-macos-arm64/Qv2ray.dmg
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Qv2ray-macOS-arm64
+          path: build-macos-arm64/Qv2ray.dmg
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: Qv2ray-macOS-arm64
+      - name: Upload DMG and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          name="Qv2ray.$TAG.macOS-arm64.dmg"
+          mv Qv2ray.dmg "$name"
+          sha256sum "$name" > "$name.sha256"
+          gh release upload "$TAG" "$name" "$name.sha256" --clobber --repo "$GITHUB_REPOSITORY"
