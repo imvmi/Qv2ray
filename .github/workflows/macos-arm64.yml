@@ -43,7 +43,17 @@ jobs:
           version: ${{ env.QT_VERSION }}
           cache: true
       - name: Install build tools
-        run: for tool in ninja ccache; do brew list "$tool" >/dev/null 2>&1 || brew install "$tool"; done
+        # Homebrew would compile ccache and its dependencies from source on an Intel Mac.
+        env:
+          CCACHE_VERSION: 4.12.2
+          CCACHE_SHA256: d3afaf5ed3f81b922b4a8966ae4784ec733dbd104b863aba8fea4ec89e1741f5
+        run: |
+          brew list ninja >/dev/null 2>&1 || brew install ninja
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 3 -o ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/ccache-$CCACHE_VERSION-darwin.tar.gz"
+          echo "$CCACHE_SHA256  ccache.tar.gz" | shasum -a 256 -c -
+          tar xzf ccache.tar.gz
+          echo "$RUNNER_TEMP/ccache-$CCACHE_VERSION-darwin" >> "$GITHUB_PATH"
       - name: Restore compiled files
         id: ccache
         uses: actions/cache/restore@v5
