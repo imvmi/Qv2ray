@@ -3,7 +3,12 @@ name: macOS arm64 DMG
 on:
   push:
     branches: [dev]
+    paths-ignore: &docs
+      - '**.md'
+      - LICENSE
+      - .github/ISSUE_TEMPLATE/**
   pull_request:
+    paths-ignore: *docs
   release:
     types: [published]
   workflow_dispatch:
@@ -27,6 +32,8 @@ jobs:
     env:
       _QV2RAY_BUILD_INFO_: Qv2ray built from GitHub Actions
       _QV2RAY_BUILD_EXTRA_INFO_: ${{ github.sha }}-macos-arm64
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 300M
     steps:
       - uses: actions/checkout@v5
         with:
@@ -36,9 +43,22 @@ jobs:
           version: ${{ env.QT_VERSION }}
           cache: true
       - name: Install build tools
-        run: brew list ninja >/dev/null 2>&1 || brew install ninja
+        run: for tool in ninja ccache; do brew list "$tool" >/dev/null 2>&1 || brew install "$tool"; done
+      - name: Restore compiled files
+        id: ccache
+        uses: actions/cache/restore@v5
+        with:
+          path: .ccache
+          key: ccache-arm64-${{ env.QT_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-arm64-${{ env.QT_VERSION }}-
       - name: Build
         run: ./scripts/build-macos-arm64.sh
+      - name: Save compiled files
+        if: always() && steps.ccache.outcome == 'success'
+        uses: actions/cache/save@v5
+        with:
+          path: .ccache
+          key: ${{ steps.ccache.outputs.cache-primary-key }}
       - name: Check architecture, dependencies and signatures
         run: ./scripts/verify-macos-arm64.sh build-macos-arm64/Qv2ray.dmg
       - uses: actions/upload-artifact@v6

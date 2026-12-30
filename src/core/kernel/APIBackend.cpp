@@ -106,7 +106,7 @@ namespace Qv2ray::core::kernel
         {
             const QString direction = config.type == API_INBOUND ? "inbound" : "outbound";
             const auto counters = stats.value(direction).toObject().value(tag).toObject();
-            const auto getIncrease = [&](const QString &name) {
+            const auto getIncrease = [&, tag = tag](const QString &name) {
                 const auto value = static_cast<qint64>(counters.value(name).toDouble());
                 auto &last = lastValues[direction % ">>>" % tag % ">>>" % name];
                 const auto increase = value - last;

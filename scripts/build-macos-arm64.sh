@@ -33,6 +33,16 @@ if [[ ! -d "$CORE_DIR" ]]; then
     mv "$CORE_DIR.tmp" "$CORE_DIR"
 fi
 
+CCACHE_ARGS=()
+if command -v ccache >/dev/null; then
+    # The build uses precompiled headers, see "Precompiled headers" in the ccache manual.
+    export CCACHE_SLOPPINESS=pch_defines,time_macros
+    # Runner images have the same compiler with different timestamps.
+    export CCACHE_COMPILERCHECK=content
+    CCACHE_ARGS=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+    ccache --zero-stats >/dev/null
+fi
+
 rm -rf "$BUILD_DIR/installed"
 cmake -S "$SOURCE_DIR" -B "$BUILD_DIR/cmake" -GNinja \
     -DCMAKE_BUILD_TYPE=Release \
@@ -41,8 +51,10 @@ cmake -S "$SOURCE_DIR" -B "$BUILD_DIR/cmake" -GNinja \
     -DCMAKE_OSX_DEPLOYMENT_TARGET="$DEPLOYMENT_TARGET" \
     -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR" \
     -DQV2RAY_QT6=ON \
-    -DQV2RAY_BUNDLED_CORE_DIR="$CORE_DIR"
+    -DQV2RAY_BUNDLED_CORE_DIR="$CORE_DIR" \
+    ${CCACHE_ARGS[@]+"${CCACHE_ARGS[@]}"}
 cmake --build "$BUILD_DIR/cmake" --parallel "$(sysctl -n hw.logicalcpu)" -- -k 0
+[[ ${#CCACHE_ARGS[@]} -eq 0 ]] || ccache --show-stats
 cmake --install "$BUILD_DIR/cmake"
 
 rm -f "$BUILD_DIR/Qv2ray.dmg"
