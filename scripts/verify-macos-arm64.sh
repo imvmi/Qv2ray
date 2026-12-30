@@ -26,7 +26,7 @@ ditto "$MOUNT_DIR/qv2ray.app" "$APP"
 echo "== Architecture and dependencies"
 count=0
 while IFS= read -r -d '' file; do
-    file -b "$file" | grep -q 'Mach-O' || continue
+    [[ "$(file -b "$file")" == *Mach-O* ]] || continue
     count=$((count + 1))
     lipo "$file" -verify_arch arm64 || fail "no arm64 code in $file"
     codesign --verify --strict "$file" || fail "bad signature on $file"
