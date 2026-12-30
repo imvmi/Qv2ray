@@ -214,7 +214,7 @@ namespace Qv2ray::core::config
 
             GlobalConfig.kernelConfig.KernelPath(QV2RAY_DEFAULT_VCORE_PATH);
             GlobalConfig.kernelConfig.AssetsPath(QV2RAY_DEFAULT_VASSETS_PATH);
-            GlobalConfig.logLevel = 3;
+            GlobalConfig.logLevel = QV2RAY_DEFAULT_LOG_LEVEL;
             GlobalConfig.uiConfig.language = QLocale::system().name();
             GlobalConfig.defaultRouteConfig.dnsConfig.servers.append({ "1.1.1.1" });
             GlobalConfig.defaultRouteConfig.dnsConfig.servers.append({ "8.8.8.8" });

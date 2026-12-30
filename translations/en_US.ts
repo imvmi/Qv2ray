@@ -1814,6 +1814,14 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Restore Default Kernel Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resets everything on this page. Nothing is saved until you click OK.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Use V2Ray DNS for Direct Connection</source>
         <translation type="unfinished"></translation>
     </message>
