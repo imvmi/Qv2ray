@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Build Qv2ray.dmg for Apple Silicon. The result is build-macos-arm64/Qv2ray.dmg.
+# This also works on an Intel Mac, which can't run the result.
 #
 # QT_ROOT_DIR  Qt 6 "macos" directory (required)
 # VCPKG_ROOT   vcpkg checkout (cloned into the build directory if unset)
@@ -14,10 +15,14 @@ DEPLOYMENT_TARGET=13.0 # keep in sync with cmake/vcpkg-triplets/arm64-osx.cmake
 SOURCE_DIR=$(cd "$(dirname "$0")/.." && pwd)
 BUILD_DIR="$SOURCE_DIR/build-macos-arm64"
 
-if [[ "$(uname -sm)" != "Darwin arm64" ]]; then
-    echo "This script must run on a Mac with Apple Silicon." >&2
+case "$(uname -sm)" in
+"Darwin arm64") HOST_TRIPLET=arm64-osx ;;
+"Darwin x86_64") HOST_TRIPLET=x64-osx ;;
+*)
+    echo "This script must run on a Mac." >&2
     exit 1
-fi
+    ;;
+esac
 : "${QT_ROOT_DIR:?Set QT_ROOT_DIR to the Qt 6 macos directory}"
 
 mkdir -p "$BUILD_DIR"
@@ -31,8 +36,8 @@ fi
 [[ -x "$VCPKG_ROOT/vcpkg" ]] || "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
 
 VCPKG_INSTALLED="$BUILD_DIR/vcpkg_installed"
-"$VCPKG_ROOT/vcpkg" install 'grpc[codegen]' \
-    --triplet arm64-osx --host-triplet arm64-osx \
+"$VCPKG_ROOT/vcpkg" install grpc "grpc[codegen]:$HOST_TRIPLET" \
+    --triplet arm64-osx --host-triplet "$HOST_TRIPLET" \
     --overlay-triplets "$SOURCE_DIR/cmake/vcpkg-triplets" \
     --x-install-root "$VCPKG_INSTALLED"
 
@@ -63,10 +68,11 @@ cmake -S "$SOURCE_DIR" -B "$BUILD_DIR/cmake" -GNinja \
     -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
     -DVCPKG_MANIFEST_MODE=OFF \
     -DVCPKG_TARGET_TRIPLET=arm64-osx \
-    -DVCPKG_HOST_TRIPLET=arm64-osx \
+    -DVCPKG_HOST_TRIPLET="$HOST_TRIPLET" \
     -DVCPKG_OVERLAY_TRIPLETS="$SOURCE_DIR/cmake/vcpkg-triplets" \
     -DVCPKG_INSTALLED_DIR="$VCPKG_INSTALLED" \
-    -DGRPC_CPP_PLUGIN="$VCPKG_INSTALLED/arm64-osx/tools/grpc/grpc_cpp_plugin" \
+    -DProtobuf_PROTOC_EXECUTABLE="$VCPKG_INSTALLED/$HOST_TRIPLET/tools/protobuf/protoc" \
+    -DGRPC_CPP_PLUGIN="$VCPKG_INSTALLED/$HOST_TRIPLET/tools/grpc/grpc_cpp_plugin" \
     -DQV2RAY_QT6=ON \
     -DQV2RAY_BUNDLED_CORE_DIR="$CORE_DIR"
 cmake --build "$BUILD_DIR/cmake" --parallel "$(sysctl -n hw.logicalcpu)"

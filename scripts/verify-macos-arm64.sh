@@ -40,6 +40,11 @@ echo "$count Mach-O files checked"
 codesign --verify --deep --strict --verbose=2 "$APP"
 plutil -lint "$APP/Contents/Info.plist"
 
+if [[ "$(uname -m)" != arm64 ]]; then
+    echo "Static checks passed. This Mac can't run arm64 code, so nothing was started."
+    exit 0
+fi
+
 echo "== Bundled core"
 CORE="$APP/Contents/Resources/vcore"
 "$CORE/xray" version
