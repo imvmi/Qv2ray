@@ -156,6 +156,25 @@ TEST_CASE("QJsonIO Set Path")
         REQUIRE(ans == obj);
     }
 
+    SECTION("Set a QJsonIOPath through arrays that don't exist")
+    {
+        auto obj = QJsonObject{};
+        QJsonIO::SetValue(obj, "id", { "vnext", 0, "users", 1, "id" });
+
+        const auto users = QJsonIO::GetValue(obj, "vnext", 0, "users").toArray();
+        REQUIRE(users.size() == 2);
+        REQUIRE(users.at(1).toObject() == QJsonObject{ { "id", "id" } });
+    }
+
+    SECTION("Get array items that don't exist")
+    {
+        const auto obj = QJsonObject{ { "empty", QJsonArray{} } };
+        REQUIRE(QJsonIO::GetValue(obj, "empty", 0).isUndefined());
+        REQUIRE(QJsonIO::GetValue(obj, "empty", 0, "key").toString().isEmpty());
+        REQUIRE(QJsonIO::GetValue(obj, { "empty", 0, "key" }).toString().isEmpty());
+        REQUIRE(QJsonIO::GetValue(obj, { "missing", 3 }).isUndefined());
+    }
+
     SECTION("Path remove test")
     {
         auto obj = QJsonObject{ { "qv2ray", "shit" } };
