@@ -91,7 +91,7 @@ void DnsSettingsWidget::SetDNSObject(const DNSObject &_dns, const FakeDNSObject 
         ShowCurrentDnsServerDetails();
     }
 
-    staticResolvedDomainsTable->clearContents();
+    staticResolvedDomainsTable->setRowCount(0);
     for (const auto &[host, ip] : dns.hosts.toStdMap())
     {
         const auto rowId = staticResolvedDomainsTable->rowCount();
@@ -103,6 +103,9 @@ void DnsSettingsWidget::SetDNSObject(const DNSObject &_dns, const FakeDNSObject 
 
     dnsQueryStrategyCB->setCurrentText(dns.queryStrategy);
     dnsDisableFallbackCB->setChecked(dns.disableFallback);
+    dnsDisableFallbackIfMatchCB->setChecked(dns.disableFallbackIfMatch);
+    dnsParallelQueryCB->setChecked(dns.enableParallelQuery);
+    dnsUseSystemHostsCB->setChecked(dns.useSystemHosts);
     dnsDisableCacheCB->setChecked(dns.disableCache);
 
     fakeDNSIPPool->setCurrentText(fakeDNS.ipPool);
@@ -126,8 +129,7 @@ void DnsSettingsWidget::ProcessDnsPortEnabledState()
 {
     if (detailsSettingsGB->isChecked())
     {
-        const auto isDoHDoT = serverAddressTxt->text().startsWith("https:") || serverAddressTxt->text().startsWith("https+");
-        serverPortSB->setEnabled(!isDoHDoT);
+        serverPortSB->setEnabled(!serverAddressTxt->text().contains("://"));
     }
 }
 
@@ -139,6 +141,7 @@ void DnsSettingsWidget::ShowCurrentDnsServerDetails()
     ipListTxt->setPlainText(dns.servers[currentServerIndex].expectIPs.join(NEWLINE));
     //
     serverPortSB->setValue(dns.servers[currentServerIndex].port);
+    serverSkipFallbackCB->setChecked(dns.servers[currentServerIndex].skipFallback);
     detailsSettingsGB->setChecked(dns.servers[currentServerIndex].QV2RAY_DNS_IS_COMPLEX_DNS);
     //
     if (serverAddressTxt->text().isEmpty() || IsValidDNSServer(serverAddressTxt->text()))
@@ -310,6 +313,27 @@ void DnsSettingsWidget::on_dnsDisableCacheCB_stateChanged(int arg1)
 void DnsSettingsWidget::on_dnsDisableFallbackCB_stateChanged(int arg1)
 {
     dns.disableFallback = arg1 == Qt::Checked;
+}
+
+void DnsSettingsWidget::on_dnsDisableFallbackIfMatchCB_stateChanged(int arg1)
+{
+    dns.disableFallbackIfMatch = arg1 == Qt::Checked;
+}
+
+void DnsSettingsWidget::on_dnsParallelQueryCB_stateChanged(int arg1)
+{
+    dns.enableParallelQuery = arg1 == Qt::Checked;
+}
+
+void DnsSettingsWidget::on_dnsUseSystemHostsCB_stateChanged(int arg1)
+{
+    dns.useSystemHosts = arg1 == Qt::Checked;
+}
+
+void DnsSettingsWidget::on_serverSkipFallbackCB_stateChanged(int arg1)
+{
+    if (currentServerIndex >= 0)
+        dns.servers[currentServerIndex].skipFallback = arg1 == Qt::Checked;
 }
 
 void DnsSettingsWidget::on_dnsQueryStrategyCB_currentTextChanged(const QString &arg1)

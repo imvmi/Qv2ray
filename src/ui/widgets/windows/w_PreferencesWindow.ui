@@ -820,7 +820,7 @@ Qv2ray will give a more accurate latency value if Enabled, but makes it easy to 
           <item row="3" column="0">
            <widget class="QLabel" name="label_68">
             <property name="text">
-             <string>V2Ray API Subsystem</string>
+             <string>Xray API Subsystem</string>
             </property>
             <property name="textFormat">
              <enum>Qt::PlainText</enum>
@@ -837,7 +837,7 @@ Qv2ray will give a more accurate latency value if Enabled, but makes it easy to 
           <item row="4" column="0">
            <widget class="QLabel" name="label_8">
             <property name="text">
-             <string>V2Ray API Port</string>
+             <string>Xray API Port</string>
             </property>
             <property name="textFormat">
              <enum>Qt::PlainText</enum>
@@ -866,7 +866,7 @@ Qv2ray will give a more accurate latency value if Enabled, but makes it easy to 
           <item row="5" column="0">
            <widget class="QLabel" name="label_37">
             <property name="text">
-             <string>Outbound Statistics (V2Ray Core v4.26+)</string>
+             <string>Outbound Statistics</string>
             </property>
            </widget>
           </item>
@@ -909,7 +909,7 @@ Qv2ray will give a more accurate latency value if Enabled, but makes it easy to 
           <item row="0" column="0" colspan="2">
            <widget class="QLabel" name="label_62">
             <property name="text">
-             <string>Enabling V2Ray Integration will allow the kernel benefit from the V2Ray routing engine.</string>
+             <string>Enabling Xray Integration will allow the kernel benefit from the Xray routing engine.</string>
             </property>
             <property name="textFormat">
              <enum>Qt::PlainText</enum>
@@ -919,7 +919,7 @@ Qv2ray will give a more accurate latency value if Enabled, but makes it easy to 
           <item row="2" column="0">
            <widget class="QLabel" name="label_57">
             <property name="text">
-             <string>V2Ray Integration</string>
+             <string>Xray Integration</string>
             </property>
             <property name="textFormat">
              <enum>Qt::PlainText</enum>
@@ -971,16 +971,6 @@ Custom DNS Settings</string>
             </property>
             <property name="value">
              <number>13000</number>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="0" colspan="2">
-           <widget class="QLabel" name="label_64">
-            <property name="text">
-             <string>Only V2Ray Core v4.21+ is supported.</string>
-            </property>
-            <property name="textFormat">
-             <enum>Qt::PlainText</enum>
             </property>
            </widget>
           </item>
@@ -1193,9 +1183,9 @@ Custom DNS Settings</string>
                    </widget>
                   </item>
                   <item>
-                   <widget class="QCheckBox" name="tproxyOverrideFakeDNSOthersCB">
+                   <widget class="QCheckBox" name="tproxyOverrideQUICCB">
                     <property name="text">
-                     <string>FakeDNS+Others</string>
+                     <string>QUIC</string>
                     </property>
                    </widget>
                   </item>
@@ -1320,6 +1310,16 @@ Custom DNS Settings</string>
                    <widget class="QCheckBox" name="tproxySniffingMetadataOnlyCB">
                     <property name="text">
                      <string>Metadata Only</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="tproxySniffingRouteOnlyCB">
+                    <property name="toolTip">
+                     <string>Use the sniffed domain only for routing, and still send the original address to the server.</string>
+                    </property>
+                    <property name="text">
+                     <string>Route Only</string>
                     </property>
                    </widget>
                   </item>
@@ -1488,6 +1488,16 @@ Custom DNS Settings</string>
                    </widget>
                   </item>
                   <item>
+                   <widget class="QCheckBox" name="socksSniffingRouteOnlyCB">
+                    <property name="toolTip">
+                     <string>Use the sniffed domain only for routing, and still send the original address to the server.</string>
+                    </property>
+                    <property name="text">
+                     <string>Route Only</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
                    <spacer name="horizontalSpacer_5">
                     <property name="orientation">
                      <enum>Qt::Horizontal</enum>
@@ -1536,9 +1546,9 @@ Custom DNS Settings</string>
                    </widget>
                   </item>
                   <item>
-                   <widget class="QCheckBox" name="socksOverrideFakeDNSOthersCB">
+                   <widget class="QCheckBox" name="socksOverrideQUICCB">
                     <property name="text">
-                     <string>FakeDNS+Others</string>
+                     <string>QUIC</string>
                     </property>
                    </widget>
                   </item>
@@ -1673,6 +1683,16 @@ Custom DNS Settings</string>
                    </widget>
                   </item>
                   <item>
+                   <widget class="QCheckBox" name="httpSniffingRouteOnlyCB">
+                    <property name="toolTip">
+                     <string>Use the sniffed domain only for routing, and still send the original address to the server.</string>
+                    </property>
+                    <property name="text">
+                     <string>Route Only</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
                    <spacer name="horizontalSpacer_7">
                     <property name="orientation">
                      <enum>Qt::Horizontal</enum>
@@ -1717,13 +1737,6 @@ Custom DNS Settings</string>
                    <widget class="QCheckBox" name="httpOverrideFakeDNSCB">
                     <property name="text">
                      <string>FakeDNS</string>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QCheckBox" name="httpOverrideFakeDNSOthersCB">
-                    <property name="text">
-                     <string>FakeDNS+Others</string>
                     </property>
                    </widget>
                   </item>
@@ -1832,7 +1845,7 @@ Custom DNS Settings</string>
           <item row="4" column="0">
            <widget class="QLabel" name="label_75">
             <property name="text">
-             <string>Use V2Ray DNS for Direct Connection</string>
+             <string>Use Xray DNS for Direct Connection</string>
             </property>
             <property name="textFormat">
              <enum>Qt::PlainText</enum>
@@ -2481,10 +2494,11 @@ Custom DNS Settings</string>
   <tabstop>socksAuthPasswordTxt</tabstop>
   <tabstop>socksSniffingCB</tabstop>
   <tabstop>socksSniffingMetadataOnly</tabstop>
+  <tabstop>socksSniffingRouteOnlyCB</tabstop>
   <tabstop>socksOverrideHTTPCB</tabstop>
   <tabstop>socksOverrideTLSCB</tabstop>
   <tabstop>socksOverrideFakeDNSCB</tabstop>
-  <tabstop>socksOverrideFakeDNSOthersCB</tabstop>
+  <tabstop>socksOverrideQUICCB</tabstop>
   <tabstop>httpGroupBox</tabstop>
   <tabstop>httpPortLE</tabstop>
   <tabstop>httpAuthCB</tabstop>
@@ -2492,10 +2506,10 @@ Custom DNS Settings</string>
   <tabstop>httpAuthPasswordTxt</tabstop>
   <tabstop>httpSniffingCB</tabstop>
   <tabstop>httpSniffingMetadataOnly</tabstop>
+  <tabstop>httpSniffingRouteOnlyCB</tabstop>
   <tabstop>httpOverrideHTTPCB</tabstop>
   <tabstop>httpOverrideTLSCB</tabstop>
   <tabstop>httpOverrideFakeDNSCB</tabstop>
-  <tabstop>httpOverrideFakeDNSOthersCB</tabstop>
   <tabstop>tproxyGroupBox</tabstop>
   <tabstop>tproxyListenAddr</tabstop>
   <tabstop>tProxyPort</tabstop>
@@ -2504,10 +2518,11 @@ Custom DNS Settings</string>
   <tabstop>tproxyEnableUDP</tabstop>
   <tabstop>tproxySniffingCB</tabstop>
   <tabstop>tproxySniffingMetadataOnlyCB</tabstop>
+  <tabstop>tproxySniffingRouteOnlyCB</tabstop>
   <tabstop>tproxyOverrideHTTPCB</tabstop>
   <tabstop>tproxyOverrideTLSCB</tabstop>
   <tabstop>tproxyOverrideFakeDNSCB</tabstop>
-  <tabstop>tproxyOverrideFakeDNSOthersCB</tabstop>
+  <tabstop>tproxyOverrideQUICCB</tabstop>
   <tabstop>tproxyMode</tabstop>
   <tabstop>outboundMark</tabstop>
   <tabstop>proxyDefaultCb</tabstop>

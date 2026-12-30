@@ -65,12 +65,12 @@ namespace Qv2ray::core::kernel
         QFile coreFile(corePath);
 
         if (!coreFile.exists())
-            return { false, tr("V2Ray core executable not found.") };
+            return { false, tr("Xray core executable not found.") };
 
         // Use open() here to prevent `executing` a folder, which may have the
         // same name as the V2Ray core.
         if (!coreFile.open(QFile::ReadOnly))
-            return { false, tr("V2Ray core file cannot be opened, please ensure there's a file instead of a folder.") };
+            return { false, tr("Xray core file cannot be opened, please ensure there's a file instead of a folder.") };
 
         coreFile.close();
 
@@ -94,7 +94,7 @@ namespace Qv2ray::core::kernel
             case kernel::abi::ABI_NOPE:
             {
                 LOG("Host is incompatible with core");
-                const auto msg = tr("V2Ray core is incompatible with your platform.\r\n"
+                const auto msg = tr("Xray core is incompatible with your platform.\r\n"
                                     "Expected core ABI is %1, but got actual %2.\r\n"
                                     "Maybe you have downloaded the wrong core?")
                                      .arg(kernel::abi::abiToString(compiledABI), kernel::abi::abiToString(*abi));
@@ -126,7 +126,7 @@ namespace Qv2ray::core::kernel
         bool hasGeoSite = FileExistsIn(QDir(assetsPath), "geosite.dat");
 
         if (!hasGeoIP && !hasGeoSite)
-            return { false, tr("V2Ray assets path is not valid.") };
+            return { false, tr("Xray assets path is not valid.") };
 
         if (!hasGeoIP)
             return { false, tr("No geoip.dat in assets path.") };
@@ -151,13 +151,13 @@ namespace Qv2ray::core::kernel
         auto exitCode = proc.exitCode();
 
         if (exitCode != 0)
-            return { false, tr("V2Ray core failed with an exit code: ") + QSTRN(exitCode) };
+            return { false, tr("Xray core failed with an exit code: ") + QSTRN(exitCode) };
 
         const auto output = proc.readAllStandardOutput();
         LOG("V2Ray output: " + SplitLines(output).join(";"));
 
         if (SplitLines(output).isEmpty())
-            return { false, tr("V2Ray core returns empty string.") };
+            return { false, tr("Xray core returns empty string.") };
 
         return { true, SplitLines(output).at(0) };
     }
@@ -186,9 +186,10 @@ namespace Qv2ray::core::kernel
 
             if (process.exitCode() != 0)
             {
-                QString output = QString(process.readAllStandardOutput());
-                QvMessageBoxWarn(nullptr, tr("Configuration Error"), output.mid(output.indexOf("anti-censorship.") + 17));
-                return std::nullopt;
+                // Don't start the core, it would exit with the same error.
+                const QString output = process.readAllStandardOutput() + process.readAllStandardError();
+                const auto bannerEnd = output.indexOf("anti-censorship.");
+                return tr("Configuration Error") + NEWLINE + (bannerEnd < 0 ? output : output.mid(bannerEnd + 17)).trimmed();
             }
 
             DEBUG("Config file check passed.");
@@ -211,9 +212,9 @@ namespace Qv2ray::core::kernel
             // If V2Ray crashed AFTER we start it.
             if (kernelStarted && state == QProcess::NotRunning)
             {
-                LOG("V2Ray kernel crashed.");
+                LOG("Xray kernel crashed.");
                 StopConnection();
-                emit OnProcessErrored("V2Ray kernel crashed.");
+                emit OnProcessErrored("Xray kernel crashed.");
             }
         });
         apiWorker = new APIWorker();
@@ -228,7 +229,7 @@ namespace Qv2ray::core::kernel
         if (kernelStarted)
         {
             LOG("Status is invalid, expect STOPPED when calling StartConnection");
-            return tr("Invalid V2Ray Instance Status.");
+            return tr("Invalid Xray Instance Status.");
         }
 
         auto coreConfig = root;
@@ -241,7 +242,7 @@ namespace Qv2ray::core::kernel
         if (const auto &result = ValidateConfig(filePath); result)
         {
             kernelStarted = false;
-            return tr("V2Ray kernel failed to start: ") + *result;
+            return tr("Xray kernel failed to start: ") + *result;
         }
         auto env = QProcessEnvironment::systemEnvironment();
         env.insert("v2ray.location.asset", GlobalConfig.kernelConfig.AssetsPath());

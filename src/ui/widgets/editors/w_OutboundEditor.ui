@@ -157,8 +157,11 @@
         </item>
         <item row="1" column="1">
          <widget class="QSpinBox" name="muxConcurrencyTxt">
+          <property name="toolTip">
+           <string>The maximum number of TCP connections in a Mux connection. -1 disables Mux for TCP, as required by XTLS Vision.</string>
+          </property>
           <property name="minimum">
-           <number>1</number>
+           <number>-1</number>
           </property>
           <property name="maximum">
            <number>1024</number>
@@ -168,14 +171,63 @@
           </property>
          </widget>
         </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="xudpConcurrencyLabel">
+          <property name="text">
+           <string>XUDP Concurrency</string>
+          </property>
+         </widget>
+        </item>
         <item row="2" column="1">
+         <widget class="QSpinBox" name="xudpConcurrencyTxt">
+          <property name="toolTip">
+           <string>The maximum number of UDP connections in a Mux connection. 0 shares the connections with TCP, -1 disables Mux for UDP.</string>
+          </property>
+          <property name="minimum">
+           <number>-1</number>
+          </property>
+          <property name="maximum">
+           <number>1024</number>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="0">
+         <widget class="QLabel" name="xudpUDP443Label">
+          <property name="text">
+           <string>UDP Port 443 (QUIC)</string>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="1">
+         <widget class="QComboBox" name="xudpUDP443CB">
+          <property name="toolTip">
+           <string>What Mux does with QUIC: reject it so that browsers use TCP, allow it, or skip Mux.</string>
+          </property>
+          <item>
+           <property name="text">
+            <string notr="true">reject</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string notr="true">allow</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string notr="true">skip</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+        <item row="4" column="1">
          <widget class="QCheckBox" name="useFPCB">
           <property name="text">
            <string>Enabled</string>
           </property>
          </widget>
         </item>
-        <item row="2" column="0">
+        <item row="4" column="0">
          <widget class="QLabel" name="label_23">
           <property name="text">
            <string>Use Forward Proxy</string>
@@ -240,6 +292,8 @@
   <tabstop>outBoundTypeCombo</tabstop>
   <tabstop>muxEnabledCB</tabstop>
   <tabstop>muxConcurrencyTxt</tabstop>
+  <tabstop>xudpConcurrencyTxt</tabstop>
+  <tabstop>xudpUDP443CB</tabstop>
   <tabstop>useFPCB</tabstop>
  </tabstops>
  <resources/>

@@ -48,7 +48,6 @@ void QvNodeRuleWidget::setValue(std::shared_ptr<RuleObject> _ruleptr)
     ruleTagLineEdit->setEnabled(true);
     LOAD_FLAG_BEGIN
     ruleTagLineEdit->setText(rule.QV2RAY_RULE_TAG);
-    isLoading = false;
     // Networks
     auto network = rule.network.toLower();
     netUDPRB->setChecked(network.contains("udp"));
@@ -59,12 +58,12 @@ void QvNodeRuleWidget::setValue(std::shared_ptr<RuleObject> _ruleptr)
     routeProtocolHTTPCB->setChecked(protocol.contains("http"));
     routeProtocolTLSCB->setChecked(protocol.contains("tls"));
     routeProtocolBTCB->setChecked(protocol.contains("bittorrent"));
+    routeProtocolQUICCB->setChecked(protocol.contains("quic"));
     //
     // Port
     routePortTxt->setText(rule.port);
     //
-    // Users
-    const auto sourcePorts = rule.sourcePort;
+    routeSourcePortTxt->setText(rule.sourcePort);
     //
     // Incoming Sources
     const auto sources = rule.source.join(NEWLINE);
@@ -98,6 +97,12 @@ void QvNodeRuleWidget::on_routeProtocolBTCB_stateChanged(int)
     SetProtocolProperty();
 }
 
+void QvNodeRuleWidget::on_routeProtocolQUICCB_stateChanged(int)
+{
+    LOADINGCHECK
+    SetProtocolProperty();
+}
+
 void QvNodeRuleWidget::on_hostList_textChanged()
 {
     LOADINGCHECK
@@ -114,6 +119,12 @@ void QvNodeRuleWidget::on_routePortTxt_textEdited(const QString &arg1)
 {
     LOADINGCHECK
     rule.port = arg1;
+}
+
+void QvNodeRuleWidget::on_routeSourcePortTxt_textEdited(const QString &arg1)
+{
+    LOADINGCHECK
+    rule.sourcePort = arg1;
 }
 
 void QvNodeRuleWidget::on_netUDPRB_clicked()

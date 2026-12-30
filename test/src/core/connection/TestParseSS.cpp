@@ -88,5 +88,18 @@ SCENARIO("Test Parse Shadowsocks url", "[ParseSSUrl]")
             REQUIRE(s.password.toStdString() == "test");
             REQUIRE(s.method.toStdString() == "bf-cfb");
         }
+        WHEN("the url of Shadowsocks 2022, without Base64")
+        {
+            const QString url = "ss://2022-blake3-aes-128-gcm:5mOQSa20Kt6ay2LXruBoHQ%3D%3D@example.com:8888#name";
+            auto c = ss::Deserialize(url, &alias, &err);
+            s = ShadowSocksServerObject::fromJson(QJsonIO::GetValue(c, "outbounds", 0, "settings", "servers", 0));
+            REQUIRE(s.address.toStdString() == "example.com");
+            REQUIRE(s.port == 8888);
+            REQUIRE(s.password.toStdString() == "5mOQSa20Kt6ay2LXruBoHQ==");
+            REQUIRE(s.method.toStdString() == "2022-blake3-aes-128-gcm");
+
+            const auto again = ss::Deserialize(ss::Serialize(s, alias, true), &alias, &err);
+            REQUIRE(ShadowSocksServerObject::fromJson(QJsonIO::GetValue(again, "outbounds", 0, "settings", "servers", 0)) == s);
+        }
     }
 }

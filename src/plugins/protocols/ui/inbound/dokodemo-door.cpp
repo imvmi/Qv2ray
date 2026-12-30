@@ -24,7 +24,6 @@ void DokodemoDoorInboundEditor::SetContent(const QJsonObject &content)
         dokoFollowRedirectCB->setChecked(content["followRedirect"].toBool());
         dokoIPAddrTxt->setText(content["address"].toString());
         dokoPortSB->setValue(content["port"].toInt());
-        dokoTimeoutSB->setValue(content["timeout"].toInt());
         dokoTCPCB->setChecked(content["network"].toString().contains("tcp"));
         dokoUDPCB->setChecked(content["network"].toString().contains("udp"));
     })
@@ -68,12 +67,6 @@ void DokodemoDoorInboundEditor::on_dokoUDPCB_stateChanged(int arg1)
     PLUGIN_EDITOR_LOADING_GUARD
     Q_UNUSED(arg1)
     SET_NETWORK;
-}
-
-void DokodemoDoorInboundEditor::on_dokoTimeoutSB_valueChanged(int arg1)
-{
-    PLUGIN_EDITOR_LOADING_GUARD
-    content["timeout"] = arg1;
 }
 
 void DokodemoDoorInboundEditor::on_dokoFollowRedirectCB_stateChanged(int arg1)

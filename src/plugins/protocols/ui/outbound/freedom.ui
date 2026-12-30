@@ -43,6 +43,41 @@
        <string notr="true">UseIPv6</string>
       </property>
      </item>
+     <item>
+      <property name="text">
+       <string notr="true">UseIPv4v6</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">UseIPv6v4</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">ForceIP</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">ForceIPv4</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">ForceIPv6</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">ForceIPv4v6</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">ForceIPv6v4</string>
+      </property>
+     </item>
     </widget>
    </item>
    <item row="1" column="0">

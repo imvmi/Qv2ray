@@ -39,9 +39,9 @@ void DnsOutboundEditor::on_addressTxt_textEdited(const QString &arg1)
 {
     PLUGIN_EDITOR_LOADING_GUARD
     if (arg1.isEmpty())
-        content.remove("network");
+        content.remove("address");
     else
-        content["network"] = arg1;
+        content["address"] = arg1;
 }
 
 void DnsOutboundEditor::on_portSB_valueChanged(int arg1)

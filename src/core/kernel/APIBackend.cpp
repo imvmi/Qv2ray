@@ -11,10 +11,11 @@ namespace Qv2ray::core::kernel
     constexpr auto API_POLL_INTERVAL = 1000;
     constexpr auto API_REQUEST_TIMEOUT = 5000;
     static QvAPIDataTypeConfig DefaultInboundAPIConfig{ { API_INBOUND, { "dokodemo-door", "http", "socks" } } };
-    static QvAPIDataTypeConfig DefaultOutboundAPIConfig{ { API_OUTBOUND_PROXY,
-                                                           { "dns", "http", "mtproto", "shadowsocks", "socks", "vmess", "vless", "trojan" } },
-                                                         { API_OUTBOUND_DIRECT, { "freedom" } },
-                                                         { API_OUTBOUND_BLACKHOLE, { "blackhole" } } };
+    static QvAPIDataTypeConfig DefaultOutboundAPIConfig{
+        { API_OUTBOUND_PROXY, { "dns", "http", "mtproto", "shadowsocks", "socks", "vmess", "vless", "trojan", "hysteria", "wireguard" } },
+        { API_OUTBOUND_DIRECT, { "freedom" } },
+        { API_OUTBOUND_BLACKHOLE, { "blackhole" } }
+    };
 
     APIWorker::APIWorker(QObject *parent) : QObject(parent)
     {
@@ -95,7 +96,7 @@ namespace Qv2ray::core::kernel
         {
             LOG("API call failure threshold reached, cancelling further API calls.");
             timer.stop();
-            emit OnAPIErrored(tr("Failed to get statistics data, please check if V2Ray is running properly"));
+            emit OnAPIErrored(tr("Failed to get statistics data, please check if Xray is running properly"));
         }
     }
 

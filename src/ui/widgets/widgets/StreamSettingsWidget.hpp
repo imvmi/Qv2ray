@@ -86,14 +86,22 @@ class StreamSettingsWidget
     void on_grpcAuthorityTxt_textEdited(const QString &arg1);
     void on_grpcModeCB_currentIndexChanged(int arg1);
 
+    // Hysteria
+    void on_hysteriaAuthTxt_textEdited(const QString &arg1);
+    void on_hysteriaObfsTxt_textEdited(const QString &arg1);
+    void on_hysteriaHopPortsTxt_textEdited(const QString &arg1);
+
   private:
     QvMessageBusSlotDecl;
     void UpdateNotice();
+    // "finalmask" is a list, change or remove one of its members.
+    void SetUdpMask(const QString &type, const QString &key, const QString &value);
 
     // The settings as they were given, and the part of them which this widget understands.
     QJsonObject originalSettings;
     QJsonObject originalKnownSettings;
     StreamSettingsObject stream;
     QJsonObject xhttpExtra;
+    QJsonObject finalmask;
     bool isLoading = false;
 };

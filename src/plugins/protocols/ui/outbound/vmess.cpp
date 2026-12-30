@@ -30,12 +30,10 @@ void VmessOutboundEditor::SetContent(const QJsonObject &content)
             vmess.users.push_back({});
         const auto &user = vmess.users.front();
         idLineEdit->setText(user.id);
-        alterLineEdit->setValue(user.alterId);
-
         securityCombo->setCurrentText(user.security);
     })
 
-    if (alterLineEdit->value() > 0)
+    if (vmess.users.front().alterId > 0)
     {
         const auto msg = tr("VMess MD5 with Non-zero AlterID has been deprecated, please use VMessAEAD.");
         InternalProtocolSupportPluginInstance->PluginErrorMessageBox(tr("Non AEAD VMess detected"), msg);
@@ -64,11 +62,4 @@ void VmessOutboundEditor::on_securityCombo_currentTextChanged(const QString &arg
     if (vmess.users.isEmpty())
         vmess.users << VMessServerObject::UserObject{};
     vmess.users.front().security = arg1;
-}
-
-void VmessOutboundEditor::on_alterLineEdit_valueChanged(int arg1)
-{
-    if (vmess.users.isEmpty())
-        vmess.users << VMessServerObject::UserObject{};
-    vmess.users.front().alterId = arg1;
 }

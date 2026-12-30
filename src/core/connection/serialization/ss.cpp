@@ -73,10 +73,12 @@ namespace Qv2ray::core::connection
             else
             {
                 // SIP002 URI scheme
-                auto x = QUrl::fromUserInput(uri);
+                const QUrl x("ss://" + uri);
                 server.address = x.host();
                 server.port = x.port();
-                const auto userInfo = SafeBase64Decode(x.userName());
+                // The methods of Shadowsocks 2022 aren't encoded in Base64.
+                const auto plainUserInfo = QUrl::fromPercentEncoding(x.userInfo(QUrl::FullyEncoded).toUtf8());
+                const auto userInfo = plainUserInfo.contains(':') ? plainUserInfo : SafeBase64Decode(plainUserInfo);
                 const auto userInfoSp = userInfo.indexOf(':');
                 //
                 DEBUG("Userinfo splitter position: " + QSTRN(userInfoSp));
@@ -105,9 +107,17 @@ namespace Qv2ray::core::connection
         const QString Serialize(const ShadowSocksServerObject &server, const QString &alias, bool)
         {
             QUrl url;
-            const auto plainUserInfo = server.method + ":" + server.password;
-            const auto userinfo = plainUserInfo.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-            url.setUserInfo(userinfo);
+            if (server.method.startsWith("2022-"))
+            {
+                // The specification forbids Base64 here.
+                url.setUserName(server.method);
+                url.setPassword(server.password, QUrl::DecodedMode);
+            }
+            else
+            {
+                const auto plainUserInfo = server.method + ":" + server.password;
+                url.setUserInfo(plainUserInfo.toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+            }
             url.setScheme("ss");
             url.setHost(server.address);
             url.setPort(server.port);

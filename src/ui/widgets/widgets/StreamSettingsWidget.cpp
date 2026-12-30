@@ -8,31 +8,6 @@
 
 constexpr auto EARLY_DATA_HEADER_NAME = "Sec-WebSocket-Protocol";
 
-// Apply the difference between two versions of the known settings, and keep the unknown ones.
-static QJsonObject ApplyChanges(QJsonObject target, const QJsonObject &before, const QJsonObject &after)
-{
-    for (const auto &key : before.keys())
-        if (!after.contains(key) && !before[key].isObject())
-            target.remove(key);
-
-    for (const auto &key : before.keys() + after.keys())
-    {
-        if (before[key] == after[key])
-            continue;
-        if (before[key].isObject() || after[key].isObject())
-        {
-            const auto object = ApplyChanges(target.value(key).toObject(), before[key].toObject(), after[key].toObject());
-            if (object.isEmpty())
-                target.remove(key);
-            else
-                target[key] = object;
-        }
-        else if (after.contains(key))
-            target[key] = after[key];
-    }
-    return target;
-}
-
 StreamSettingsWidget::StreamSettingsWidget(QWidget *parent) : QWidget(parent)
 {
     setupUi(this);
@@ -61,7 +36,7 @@ QvMessageBusSlotImpl(StreamSettingsWidget)
 
 QJsonObject StreamSettingsWidget::GetStreamSettings() const
 {
-    auto result = ApplyChanges(originalSettings, originalKnownSettings, stream.toJson());
+    auto result = ApplyJsonChanges(originalSettings, originalKnownSettings, stream.toJson());
     auto xhttp = result.value("xhttpSettings").toObject();
     if (xhttp.value("extra").toObject() != xhttpExtra)
     {
@@ -70,6 +45,17 @@ QJsonObject StreamSettingsWidget::GetStreamSettings() const
         else
             xhttp["extra"] = xhttpExtra;
         result["xhttpSettings"] = xhttp;
+    }
+    if (finalmask.isEmpty())
+        result.remove("finalmask");
+    else
+        result["finalmask"] = finalmask;
+    // Xray refuses the transport without it.
+    if (NormalizeTransportName(stream.network) == "hysteria")
+    {
+        auto hysteria = result.value("hysteriaSettings").toObject();
+        hysteria["version"] = 2;
+        result["hysteriaSettings"] = hysteria;
     }
     return result;
 }
@@ -89,6 +75,9 @@ void StreamSettingsWidget::UpdateNotice()
     if (stream.security == "reality" && !QStringList{ "tcp", "xhttp", "grpc" }.contains(network))
         notices << tr("REALITY only works with the tcp, xhttp and grpc transports.");
 
+    if (network == "hysteria" && stream.security != "tls")
+        notices << tr("The hysteria transport requires TLS.");
+
     noticeLabel->setText(notices.join("\n"));
     noticeLabel->setVisible(!notices.isEmpty());
 }
@@ -106,6 +95,7 @@ void StreamSettingsWidget::SetStreamSettings(const QJsonObject &settings)
     stream = StreamSettingsObject::fromJson(originalSettings);
     originalKnownSettings = stream.toJson();
     xhttpExtra = originalSettings.value("xhttpSettings").toObject()["extra"].toObject();
+    finalmask = originalSettings.value("finalmask").toObject();
 
     // Nothing is selected if Xray doesn't support the value, so that users have to choose one.
     const auto transportIndex = transportCombo->findText(NormalizeTransportName(stream.network));
@@ -183,6 +173,20 @@ void StreamSettingsWidget::SetStreamSettings(const QJsonObject &settings)
         grpcServiceNameTxt->setText(stream.grpcSettings.serviceName);
         grpcAuthorityTxt->setText(stream.grpcSettings.authority);
         grpcModeCB->setCurrentText(stream.grpcSettings.multiMode ? "multi" : "gun");
+    }
+    // Hysteria
+    {
+        hysteriaAuthTxt->setText(stream.hysteriaSettings.auth);
+        hysteriaObfsTxt->clear();
+        hysteriaHopPortsTxt->clear();
+        for (const auto mask : finalmask.value("udp").toArray())
+        {
+            const auto settings = mask.toObject()["settings"].toObject();
+            if (mask.toObject()["type"] == "salamander")
+                hysteriaObfsTxt->setText(settings["password"].toString());
+            else if (mask.toObject()["type"] == "udphop")
+                hysteriaHopPortsTxt->setText(settings["remotePorts"].toVariant().toString());
+        }
     }
     // SOCKOPT
     {
@@ -367,7 +371,63 @@ void StreamSettingsWidget::on_transportCombo_currentIndexChanged(int arg1)
     stream.network = transportCombo->itemText(arg1);
     v2rayStackView->setCurrentIndex(arg1);
     v2rayStackView->setVisible(true);
+    // It doesn't work without TLS and HTTP/3.
+    if (stream.network == "hysteria")
+    {
+        if (stream.security != "tls")
+            securityTypeCB->setCurrentText("TLS");
+        stream.tlsSettings.alpn = { "h3" };
+        alpnTxt->setText("h3");
+    }
     UpdateNotice();
+}
+
+void StreamSettingsWidget::SetUdpMask(const QString &type, const QString &key, const QString &value)
+{
+    auto masks = finalmask.value("udp").toArray();
+    auto index = 0;
+    while (index < masks.size() && masks[index].toObject()["type"] != type)
+        index++;
+    if (index < masks.size() && value.isEmpty())
+    {
+        masks.removeAt(index);
+    }
+    else if (!value.isEmpty())
+    {
+        if (index == masks.size())
+        {
+            // Port hopping only works as the last one.
+            if (index > 0 && masks.last().toObject()["type"] == "udphop")
+                index--;
+            masks.insert(index, QJsonObject{ { "type", type } });
+        }
+        auto mask = masks[index].toObject();
+        auto settings = mask["settings"].toObject();
+        settings[key] = value;
+        if (type == "udphop" && !settings.contains("mode"))
+            settings["mode"] = "intervalRemote";
+        mask["settings"] = settings;
+        masks[index] = mask;
+    }
+    if (masks.isEmpty())
+        finalmask.remove("udp");
+    else
+        finalmask["udp"] = masks;
+}
+
+void StreamSettingsWidget::on_hysteriaAuthTxt_textEdited(const QString &arg1)
+{
+    stream.hysteriaSettings.auth = arg1;
+}
+
+void StreamSettingsWidget::on_hysteriaObfsTxt_textEdited(const QString &arg1)
+{
+    SetUdpMask("salamander", "password", arg1);
+}
+
+void StreamSettingsWidget::on_hysteriaHopPortsTxt_textEdited(const QString &arg1)
+{
+    SetUdpMask("udphop", "remotePorts", arg1.trimmed());
 }
 
 void StreamSettingsWidget::on_securityTypeCB_currentIndexChanged(int arg1)

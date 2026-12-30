@@ -121,7 +121,7 @@ namespace Qv2ray::core
 
         const auto streamSettings = outbound["streamSettings"].toObject();
 
-        if (streamSettings.contains("network"))
+        if (streamSettings.contains("network") && streamSettings["network"] != outbound["protocol"])
             result << streamSettings["network"].toString();
 
         const auto security = streamSettings["security"].toString();

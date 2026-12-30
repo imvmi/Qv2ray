@@ -44,6 +44,10 @@ class DnsSettingsWidget
 
     void on_dnsDisableFallbackCB_stateChanged(int arg1);
 
+    void on_dnsDisableFallbackIfMatchCB_stateChanged(int arg1);
+    void on_dnsParallelQueryCB_stateChanged(int arg1);
+    void on_dnsUseSystemHostsCB_stateChanged(int arg1);
+    void on_serverSkipFallbackCB_stateChanged(int arg1);
     void on_dnsQueryStrategyCB_currentTextChanged(const QString &arg1);
 
   private:

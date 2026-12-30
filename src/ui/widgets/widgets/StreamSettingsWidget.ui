@@ -619,6 +619,52 @@
            </item>
           </layout>
          </widget>
+         <widget class="QWidget" name="hysteriaStackPage">
+          <layout class="QFormLayout" name="hysteriaFormLayout">
+           <item row="0" column="0">
+            <widget class="QLabel" name="hysteriaAuthLabel">
+             <property name="text">
+              <string>Password</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLineEdit" name="hysteriaAuthTxt">
+             <property name="placeholderText">
+              <string>Leave empty if the server does not use it</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="hysteriaObfsLabel">
+             <property name="text">
+              <string>Obfuscation Password</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QLineEdit" name="hysteriaObfsTxt">
+             <property name="placeholderText">
+              <string>Leave empty if the server does not use it</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="hysteriaHopPortsLabel">
+             <property name="text">
+              <string>Port Hopping</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QLineEdit" name="hysteriaHopPortsTxt">
+             <property name="placeholderText">
+              <string notr="true">20000-50000</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
         </widget>
        </item>
        <item row="0" column="0">
@@ -660,6 +706,11 @@
            <item>
             <property name="text">
              <string notr="true">kcp</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string notr="true">hysteria</string>
             </property>
            </item>
           </widget>

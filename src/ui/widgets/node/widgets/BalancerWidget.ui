@@ -103,8 +103,18 @@
          <item>
           <property name="text">
            <string notr="true">leastPing</string>
-          </property>
-         </item>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string notr="true">leastLoad</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string notr="true">roundRobin</string>
+        </property>
+       </item>
         </widget>
        </item>
       </layout>

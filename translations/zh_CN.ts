@@ -360,25 +360,11 @@
       <translation>域名</translation>
     </message>
     <message>
-      <source>Resolved IP</source>
-      <translation>解析 IP</translation>
-    </message>
-    <message>
       <source>The current system&apos;s IP address is used to notify the server of the client&apos;s location when querying DNS. 
 
 It cannot be a private address.</source>
       <translation>当前系统的 IP 地址。用作在查询 DNS 时提示服务器客户端所在的位置。
 不能是私有 IP 地址。</translation>
-    </message>
-    <message>
-      <source>(V2Ray 4.13+) The query traffic sent by this DNS, except for localhost and DOHL modes, will carry this identifier, which can be matched with inboundTag in the route.</source>
-      <translation>(V2Ray 4.13+) 除 localhost 和 DoH Local 模式之外，DNS 的查询流量都会被当作从该入站标签进入的流量参与路由。</translation>
-    </message>
-    <message>
-      <source>Port for DNS server. Normally it&apos;s 53.
-This entry is ignored by V2Ray core when using DoH servers.</source>
-      <translation>DNS 服务器端口。通常为 53。
-当使用 DoH 模式时，此项无效。</translation>
     </message>
     <message>
       <source>Disable Cache</source>
@@ -407,6 +393,60 @@ This entry is ignored by V2Ray core when using DoH servers.</source>
     <message>
       <source>Fake DNS Pool Size</source>
       <translation>FakeDNS 池大小</translation>
+    </message>
+    <message>
+      <source>The query traffic sent by this DNS, except for localhost and the &quot;+local&quot; modes, will carry this identifier, which can be matched with inboundTag in the route.</source>
+      <translation>除 localhost 和“+local”模式外，此 DNS 发出的查询流量会带有此标识，可在路由中使用 inboundTag 匹配。</translation>
+    </message>
+    <message>
+      <source>Port for DNS server. Normally it&apos;s 53.
+This entry is ignored when the address contains &quot;://&quot;.</source>
+      <translation>DNS 服务器端口，通常为 53。
+地址包含“://”时，此项会被忽略。</translation>
+    </message>
+    <message>
+      <source>Only use this server for the domains in its list.</source>
+      <translation>仅对域名列表中的域名使用此服务器。</translation>
+    </message>
+    <message>
+      <source>Skip Fallback</source>
+      <translation>跳过回退</translation>
+    </message>
+    <message>
+      <source>Resolved IP or Domain</source>
+      <translation>解析到的 IP 或域名</translation>
+    </message>
+    <message>
+      <source>Disable Fallback If Match</source>
+      <translation>匹配时禁用回退</translation>
+    </message>
+    <message>
+      <source>Do not ask the other servers when the domain matches the domain list of a server.</source>
+      <translation>域名匹配某个服务器的域名列表时，不再查询其他服务器。</translation>
+    </message>
+    <message>
+      <source>Parallel Query</source>
+      <translation>并行查询</translation>
+    </message>
+    <message>
+      <source>Ask all servers at the same time instead of one after another.</source>
+      <translation>同时查询所有服务器，而不是依次查询。</translation>
+    </message>
+    <message>
+      <source>Use System Hosts</source>
+      <translation>使用系统 Hosts</translation>
+    </message>
+    <message>
+      <source>Also use the hosts file of the system.</source>
+      <translation>同时使用系统的 hosts 文件。</translation>
+    </message>
+    <message>
+      <source>An IP address, &quot;localhost&quot;, &quot;fakedns&quot;, or a URL which starts with one of these:
+tcp://, https://, h2c://
+tcp+local://, https+local://, h2c+local://, quic+local://</source>
+      <translation>IP 地址、“localhost”、“fakedns”，或以下列开头的 URL：
+tcp://、https://、h2c://
+tcp+local://、https+local://、h2c+local://、quic+local://</translation>
     </message>
   </context>
   <context>
@@ -634,22 +674,6 @@ This entry is ignored by V2Ray core when using DoH servers.</source>
       <translation>协议</translation>
     </message>
     <message>
-      <source>Allocation Settings</source>
-      <translation>分配设置</translation>
-    </message>
-    <message>
-      <source>Strategy</source>
-      <translation>策略</translation>
-    </message>
-    <message>
-      <source>Refresh</source>
-      <translation>刷新</translation>
-    </message>
-    <message>
-      <source>Concurrency</source>
-      <translation>并发连接数</translation>
-    </message>
-    <message>
       <source>Sniffing Settings</source>
       <translation>筛选设置</translation>
     </message>
@@ -686,12 +710,16 @@ This entry is ignored by V2Ray core when using DoH servers.</source>
       <translation>仅限元数据</translation>
     </message>
     <message>
-      <source>FakeDNS-Others</source>
-      <translation>FakeDNS-其他</translation>
-    </message>
-    <message>
       <source>Destination Override</source>
       <translation>目标覆盖</translation>
+    </message>
+    <message>
+      <source>Use the sniffed domain only for routing, and still send the original address to the server.</source>
+      <translation>嗅探到的域名仅用于路由，发给服务器的仍是原始地址。</translation>
+    </message>
+    <message>
+      <source>Route Only</source>
+      <translation>仅用于路由</translation>
     </message>
   </context>
   <context>
@@ -1235,6 +1263,26 @@ This entry is ignored by V2Ray core when using DoH servers.</source>
     <message>
       <source>Please use the JsonEditor or reload the plugin.</source>
       <translation>请使用 JSON 编辑器或重载对应插件。</translation>
+    </message>
+    <message>
+      <source>The maximum number of TCP connections in a Mux connection. -1 disables Mux for TCP, as required by XTLS Vision.</source>
+      <translation>一条 Mux 连接最多承载的 TCP 连接数。-1 表示 TCP 不使用 Mux，XTLS Vision 需要这样设置。</translation>
+    </message>
+    <message>
+      <source>XUDP Concurrency</source>
+      <translation>XUDP 并发</translation>
+    </message>
+    <message>
+      <source>The maximum number of UDP connections in a Mux connection. 0 shares the connections with TCP, -1 disables Mux for UDP.</source>
+      <translation>一条 Mux 连接最多承载的 UDP 连接数。0 表示与 TCP 共用连接，-1 表示 UDP 不使用 Mux。</translation>
+    </message>
+    <message>
+      <source>UDP Port 443 (QUIC)</source>
+      <translation>UDP 443 端口 (QUIC)</translation>
+    </message>
+    <message>
+      <source>What Mux does with QUIC: reject it so that browsers use TCP, allow it, or skip Mux.</source>
+      <translation>Mux 如何处理 QUIC：拒绝（reject，浏览器会改用 TCP）、允许（allow），或不经过 Mux（skip）。</translation>
     </message>
   </context>
   <context>
@@ -1807,30 +1855,6 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>检查 Xray 核心设置</translation>
     </message>
     <message>
-      <source>V2Ray API Subsystem</source>
-      <translation>V2Ray API 子系统</translation>
-    </message>
-    <message>
-      <source>V2Ray API Port</source>
-      <translation>V2Ray API 端口</translation>
-    </message>
-    <message>
-      <source>Outbound Statistics (V2Ray Core v4.26+)</source>
-      <translation>分出站统计 (V2Ray v4.26+)</translation>
-    </message>
-    <message>
-      <source>Enabling V2Ray Integration will allow the kernel benefit from the V2Ray routing engine.</source>
-      <translation>启用 V2Ray 插件集成将允许核心受益于 V2Ray 的路由引擎。</translation>
-    </message>
-    <message>
-      <source>V2Ray Integration</source>
-      <translation>V2Ray 集成</translation>
-    </message>
-    <message>
-      <source>Only V2Ray Core v4.21+ is supported.</source>
-      <translation>仅支持 V2Ray v4.21+。</translation>
-    </message>
-    <message>
       <source>Restore Default Kernel Settings</source>
       <translation>恢复默认内核设置</translation>
     </message>
@@ -1839,24 +1863,12 @@ If your V2Ray core filename happened to be &apos;qv2ray&apos;-something, you are
       <translation>重置本页的所有设置，点击“确定”后才会保存。</translation>
     </message>
     <message>
-      <source>Use V2Ray DNS for Direct Connection</source>
-      <translation>为直连使用 V2Ray DNS</translation>
-    </message>
-    <message>
       <source>Open Xray assets folder</source>
       <translation>打开 Xray 资源文件夹</translation>
     </message>
     <message>
       <source>Open Xray core file</source>
       <translation>打开 Xray 核心文件</translation>
-    </message>
-    <message>
-      <source>V2Ray path configuration check passed.</source>
-      <translation>V2Ray 路径配置检查通过。</translation>
-    </message>
-    <message>
-      <source>Current version of V2Ray is: </source>
-      <translation>V2Ray 当前版本是: </translation>
     </message>
     <message>
       <source>You may be about to set V2Ray core incorrectly to V2Ray Control executable, which is absolutely not correct.<byte value="xd"/>
@@ -1869,10 +1881,6 @@ V2Ray 核心可执行文件的文件名通常是 &apos;v2ray&apos; 或者 &apos;
     <message>
       <source>Force Direct for All Connections</source>
       <translation>强制所有连接直连</translation>
-    </message>
-    <message>
-      <source>&apos;V2Ray Core&apos; Settings</source>
-      <translation>“V2Ray 核心”设定</translation>
     </message>
     <message>
       <source>RealPing Test URL</source>
@@ -1951,10 +1959,6 @@ V2Ray 核心可执行文件的文件名通常是 &apos;v2ray&apos; 或者 &apos;
       <translation>VMess协议可能不会因时间不准确而受到影响。</translation>
     </message>
     <message>
-      <source>This does not seem like an output from V2Ray Core.</source>
-      <translation>这似乎不是来自 V2Ray Core 的输出。</translation>
-    </message>
-    <message>
       <source>Output:</source>
       <translation>输出：</translation>
     </message>
@@ -2011,10 +2015,6 @@ Qv2ray will give a more accurate latency value if Enabled, but makes it easy to 
 如果启用，Qv2ray 会给出更准确的延迟值，但是它很容易指纹连接。</translation>
     </message>
     <message>
-      <source>FakeDNS+Others</source>
-      <translation>FakeDNS+其他</translation>
-    </message>
-    <message>
       <source>Click Close Button to Exit</source>
       <translation>单击关闭按钮退出程序</translation>
     </message>
@@ -2023,6 +2023,58 @@ Qv2ray will give a more accurate latency value if Enabled, but makes it easy to 
 This option may be useful for some desktop environments without tray support.</source>
       <translation>退出程序，而不是在单击关闭按钮时最小化到托盘。
 此选项可能对某些桌面环境有用，而无需托盘支持。</translation>
+    </message>
+    <message>
+      <source>Xray API Subsystem</source>
+      <translation>Xray API 子系统</translation>
+    </message>
+    <message>
+      <source>Xray API Port</source>
+      <translation>Xray API 端口</translation>
+    </message>
+    <message>
+      <source>Outbound Statistics</source>
+      <translation>出站统计</translation>
+    </message>
+    <message>
+      <source>Enabling Xray Integration will allow the kernel benefit from the Xray routing engine.</source>
+      <translation>启用 Xray 插件集成将允许核心受益于 Xray 的路由引擎。</translation>
+    </message>
+    <message>
+      <source>Xray Integration</source>
+      <translation>Xray 集成</translation>
+    </message>
+    <message>
+      <source>QUIC</source>
+      <translation>QUIC</translation>
+    </message>
+    <message>
+      <source>Use the sniffed domain only for routing, and still send the original address to the server.</source>
+      <translation>嗅探到的域名仅用于路由，发给服务器的仍是原始地址。</translation>
+    </message>
+    <message>
+      <source>Route Only</source>
+      <translation>仅用于路由</translation>
+    </message>
+    <message>
+      <source>Use Xray DNS for Direct Connection</source>
+      <translation>为直连使用 Xray DNS</translation>
+    </message>
+    <message>
+      <source>This does not seem like an output from Xray Core.</source>
+      <translation>这似乎不是来自 Xray Core 的输出。</translation>
+    </message>
+    <message>
+      <source>&apos;Xray Core&apos; Settings</source>
+      <translation>“Xray 核心”设定</translation>
+    </message>
+    <message>
+      <source>Xray path configuration check passed.</source>
+      <translation>Xray 路径配置检查通过。</translation>
+    </message>
+    <message>
+      <source>Current version of Xray is: </source>
+      <translation>Xray 当前版本是: </translation>
     </message>
   </context>
   <context>
@@ -2427,6 +2479,22 @@ This option may be useful for some desktop environments without tray support.</s
       <source>invalid JSON in &quot;%1&quot;</source>
       <translation>“%1”中的 JSON 无效</translation>
     </message>
+    <message>
+      <source>Hysteria2 link should start with hysteria2:// or hy2://</source>
+      <translation>Hysteria2 链接应以 hysteria2:// 或 hy2:// 开头</translation>
+    </message>
+    <message>
+      <source>unsupported obfuscation: %1</source>
+      <translation>不支持的混淆方式：%1</translation>
+    </message>
+    <message>
+      <source>missing password</source>
+      <translation>缺少密码</translation>
+    </message>
+    <message>
+      <source>Trojan link should start with trojan://</source>
+      <translation>Trojan 链接应以 trojan:// 开头</translation>
+    </message>
   </context>
   <context>
     <name>Qv2ray::Qv2rayWidgetApplication</name>
@@ -2572,8 +2640,8 @@ This option may be useful for some desktop environments without tray support.</s
   <context>
     <name>Qv2ray::core::kernel::APIWorker</name>
     <message>
-      <source>Failed to get statistics data, please check if V2Ray is running properly</source>
-      <translation>无法获取统计数据，请检查 V2Ray 是否正常运行</translation>
+      <source>Failed to get statistics data, please check if Xray is running properly</source>
+      <translation>无法获取统计数据，请检查 Xray 是否正常运行</translation>
     </message>
   </context>
   <context>
@@ -2591,24 +2659,12 @@ This option may be useful for some desktop environments without tray support.</s
       <translation>检查已跳过</translation>
     </message>
     <message>
-      <source>V2Ray core executable not found.</source>
-      <translation>找不到 V2Ray 核心可执行文件。</translation>
-    </message>
-    <message>
-      <source>V2Ray core file cannot be opened, please ensure there&apos;s a file instead of a folder.</source>
-      <translation>V2Ray 核心文件无法打开，请确保路径指向文件而不是文件夹。</translation>
-    </message>
-    <message>
-      <source>V2Ray core is incompatible with your platform.<byte value="xd"/>
+      <source>Xray core is incompatible with your platform.<byte value="xd"/>
 Expected core ABI is %1, but got actual %2.<byte value="xd"/>
 Maybe you have downloaded the wrong core?</source>
-      <translation>V2Ray 核心与您的平台不兼容。
+      <translation>Xray 核心与您的平台不兼容。
 预期的核心 ABI 是 %1，但实际上是 %2。
 你可能下载了错误的核心？</translation>
-    </message>
-    <message>
-      <source>V2Ray assets path is not valid.</source>
-      <translation>V2Ray 资源路径无效。</translation>
     </message>
     <message>
       <source>No geoip.dat in assets path.</source>
@@ -2619,28 +2675,40 @@ Maybe you have downloaded the wrong core?</source>
       <translation>资源路径中没有 geosite.dat。</translation>
     </message>
     <message>
-      <source>V2Ray core failed with an exit code: </source>
-      <translation>V2Ray 核心运行失败，退出代码： </translation>
-    </message>
-    <message>
-      <source>V2Ray core returns empty string.</source>
-      <translation>V2Ray 核心返回空字符串。</translation>
-    </message>
-    <message>
       <source>Configuration Error</source>
       <translation>配置错误</translation>
-    </message>
-    <message>
-      <source>Invalid V2Ray Instance Status.</source>
-      <translation>无效的 V2Ray 实例状态。</translation>
     </message>
     <message>
       <source>Core file not executable.</source>
       <translation>核心文件不可执行。</translation>
     </message>
     <message>
-      <source>V2Ray kernel failed to start: </source>
-      <translation>V2Ray 内核启动失败：</translation>
+      <source>Xray core executable not found.</source>
+      <translation>找不到 Xray 核心可执行文件。</translation>
+    </message>
+    <message>
+      <source>Xray core file cannot be opened, please ensure there&apos;s a file instead of a folder.</source>
+      <translation>Xray 核心文件无法打开，请确保路径指向文件而不是文件夹。</translation>
+    </message>
+    <message>
+      <source>Xray assets path is not valid.</source>
+      <translation>Xray 资源路径无效。</translation>
+    </message>
+    <message>
+      <source>Xray core failed with an exit code: </source>
+      <translation>Xray 核心运行失败，退出代码： </translation>
+    </message>
+    <message>
+      <source>Xray core returns empty string.</source>
+      <translation>Xray 核心返回空字符串。</translation>
+    </message>
+    <message>
+      <source>Invalid Xray Instance Status.</source>
+      <translation>无效的 Xray 实例状态。</translation>
+    </message>
+    <message>
+      <source>Xray kernel failed to start: </source>
+      <translation>Xray 内核启动失败：</translation>
     </message>
   </context>
   <context>
@@ -2931,18 +2999,6 @@ Maybe you have downloaded the wrong core?</source>
       <source>Export Scheme...</source>
       <translation>导出方案...</translation>
     </message>
-    <message>
-      <source>Matcher</source>
-      <translation>匹配器</translation>
-    </message>
-    <message>
-      <source>Original</source>
-      <translation>原始</translation>
-    </message>
-    <message>
-      <source>Minimal Perfect Hash Matcher</source>
-      <translation>最小完美哈希匹配器</translation>
-    </message>
   </context>
   <context>
     <name>RouteSettingsMatrixWidget</name>
@@ -3097,6 +3153,10 @@ Maybe you have downloaded the wrong core?</source>
     <message>
       <source>80, 443, 8000-8080</source>
       <translation>80, 443, 8000-8080</translation>
+    </message>
+    <message>
+      <source>Source Port</source>
+      <translation>来源端口</translation>
     </message>
   </context>
   <context>
@@ -3404,6 +3464,26 @@ Maybe you have downloaded the wrong core?</source>
       <source>REALITY only works with the tcp, xhttp and grpc transports.</source>
       <translation>REALITY 只能与 tcp、xhttp 和 grpc 传输协议一起使用。</translation>
     </message>
+    <message>
+      <source>Password</source>
+      <translation>密码</translation>
+    </message>
+    <message>
+      <source>Leave empty if the server does not use it</source>
+      <translation>服务器未使用时请留空</translation>
+    </message>
+    <message>
+      <source>Obfuscation Password</source>
+      <translation>混淆密码</translation>
+    </message>
+    <message>
+      <source>Port Hopping</source>
+      <translation>端口跳跃</translation>
+    </message>
+    <message>
+      <source>The hysteria transport requires TLS.</source>
+      <translation>hysteria 传输方式需要 TLS。</translation>
+    </message>
   </context>
   <context>
     <name>w_GroupManager</name>
@@ -3630,10 +3710,6 @@ Maybe you have downloaded the wrong core?</source>
       <translation>UDP</translation>
     </message>
     <message>
-      <source>Timeout</source>
-      <translation>超时</translation>
-    </message>
-    <message>
       <source>Follow Redirect</source>
       <translation>跟随重定向</translation>
     </message>
@@ -3651,14 +3727,6 @@ Maybe you have downloaded the wrong core?</source>
     <message>
       <source>Allow Transparent</source>
       <translation>允许透明连接</translation>
-    </message>
-    <message>
-      <source>Timeout</source>
-      <translation>超时</translation>
-    </message>
-    <message>
-      <source>s</source>
-      <translation>秒</translation>
     </message>
     <message>
       <source>Users</source>
@@ -3890,10 +3958,6 @@ xtls-rprx-vision 会阻断 UDP 443 端口，让浏览器改用 TCP 而不是 QUI
       <translation>UUID</translation>
     </message>
     <message>
-      <source>Alter ID</source>
-      <translation>Alter ID</translation>
-    </message>
-    <message>
       <source>Security</source>
       <translation>安全选项</translation>
     </message>
@@ -4011,6 +4075,32 @@ xtls-rprx-vision 会阻断 UDP 443 端口，让浏览器改用 TCP 而不是 QUI
     <message>
       <source>One SHA-256 per line. eg: 50c393f158c3de2db92fa9661bfb00eda5b67c3a777c88524ed3417509631625 6e6ed938298daf79a0173ebca30521a72ab07a9f535bfd6b178e0fc39dff2f4d b635d5701f7b12310fa94fae8040d3fc816a4dc2f0682a14ed4103aae39c0bd6 </source>
       <translation>每行一个 SHA-256 ，例如: 50c393f158c3de2db92fa9661bfb00eda5b67c3a777c88524ed3417509631625 6e6ed938298daf79a0173ebca30521a72ab07a9f535bfd6b178e0fc39dff2f4d b635d5701f7b12310fa94fae8040d3fc816a4dc2f0682a14ed4103aae39c0bd6 </translation>
+    </message>
+  </context>
+  <context>
+    <name>hysteriaOutEditor</name>
+    <message>
+      <source>Form</source>
+      <translation>窗体</translation>
+    </message>
+    <message>
+      <source>The password and the obfuscation are in the Stream Settings, on the page of the hysteria transport.</source>
+      <translation>密码和混淆在“流设置”的 hysteria 页面中填写。</translation>
+    </message>
+  </context>
+  <context>
+    <name>trojanOutEditor</name>
+    <message>
+      <source>Form</source>
+      <translation>窗体</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>密码</translation>
+    </message>
+    <message>
+      <source>Xray requires TLS or REALITY for Trojan, unless the server is in a private network.</source>
+      <translation>Xray 要求 Trojan 使用 TLS 或 REALITY，服务器在内网时除外。</translation>
     </message>
   </context>
 </TS>

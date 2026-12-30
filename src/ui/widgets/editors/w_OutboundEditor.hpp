@@ -28,12 +28,15 @@ class OutboundEditor
     void on_ipLineEdit_textEdited(const QString &arg1);
     void on_muxConcurrencyTxt_valueChanged(int arg1);
     void on_muxEnabledCB_stateChanged(int arg1);
+    void on_xudpConcurrencyTxt_valueChanged(int arg1);
+    void on_xudpUDP443CB_currentTextChanged(const QString &arg1);
     void on_outBoundTypeCombo_currentIndexChanged(int index);
     void on_portLineEdit_textEdited(const QString &arg1);
     void on_tagTxt_textEdited(const QString &arg1);
     void on_useFPCB_stateChanged(int arg1);
 
   private:
+    bool isLoading = true;
     QString tag;
     void reloadGUI();
     bool useForwardProxy;

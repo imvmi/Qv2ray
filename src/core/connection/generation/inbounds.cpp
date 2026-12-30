@@ -4,14 +4,14 @@
 
 namespace Qv2ray::core::connection::generation::inbounds
 {
-    INBOUNDSETTING GenerateDokodemoIN(const QString &address, int port, const QString &network, int timeout, bool followRedirect)
+    INBOUNDSETTING GenerateDokodemoIN(const QString &address, int port, const QString &network, bool followRedirect)
     {
         INBOUNDSETTING root;
-        JADD(address, port, network, timeout, followRedirect)
+        JADD(address, port, network, followRedirect)
         return root;
     }
 
-    INBOUNDSETTING GenerateHTTPIN(bool enableAuth, const QList<AccountObject> &_accounts, int timeout, bool allowTransparent)
+    INBOUNDSETTING GenerateHTTPIN(bool enableAuth, const QList<AccountObject> &_accounts, bool allowTransparent)
     {
         INBOUNDSETTING root;
         QJsonArray accounts;
@@ -26,7 +26,7 @@ namespace Qv2ray::core::connection::generation::inbounds
         if (enableAuth && !accounts.isEmpty())
             JADD(accounts)
 
-        JADD(timeout, allowTransparent)
+        JADD(allowTransparent)
         return root;
     }
 
@@ -56,16 +56,14 @@ namespace Qv2ray::core::connection::generation::inbounds
     }
 
     INBOUND GenerateInboundEntry(const QString &tag, const QString &protocol, const QString &listen, int port, const INBOUNDSETTING &settings,
-                                 const QJsonObject &sniffing, const QJsonObject &allocate)
+                                 const QJsonObject &sniffing)
     {
         INBOUND root;
-        DEBUG("Allocation is not used here, Not Implemented");
-        Q_UNUSED(allocate)
         JADD(listen, port, protocol, settings, tag, sniffing)
         return root;
     }
 
-    QJsonObject GenerateSniffingObject(bool enabled, QList<QString> destOverride, bool metadataOnly)
+    QJsonObject GenerateSniffingObject(bool enabled, QList<QString> destOverride, bool metadataOnly, bool routeOnly)
     {
         QJsonObject root;
         QStringList list;
@@ -75,6 +73,8 @@ namespace Qv2ray::core::connection::generation::inbounds
 
         root.insert("enabled", enabled);
         root["metadataOnly"] = metadataOnly;
+        if (routeOnly)
+            root["routeOnly"] = routeOnly;
 
         if (!destOverride.isEmpty())
         {
@@ -94,8 +94,10 @@ namespace Qv2ray::core::connection::generation::inbounds
         if (GlobalConfig.inboundConfig.useHTTP)
         {
             const auto httpInSettings = GenerateHTTPIN(INCONF.httpSettings.useAuth, { INCONF.httpSettings.account });
-            const auto httpSniffingObject = GenerateSniffingObject(INCONF.httpSettings.sniffing, //
-                                                                   INCONF.httpSettings.destOverride);
+            const auto httpSniffingObject = GenerateSniffingObject(INCONF.httpSettings.sniffing,     //
+                                                                   INCONF.httpSettings.destOverride, //
+                                                                   INCONF.httpSettings.metadataOnly, //
+                                                                   INCONF.httpSettings.routeOnly);
             const auto httpInboundObject = GenerateInboundEntry("http_IN", "http",        //
                                                                 INCONF.listenip,          //
                                                                 INCONF.httpSettings.port, //
@@ -111,8 +113,10 @@ namespace Qv2ray::core::connection::generation::inbounds
                                                          { INCONF.socksSettings.account },                     //
                                                          INCONF.socksSettings.enableUDP,                       //
                                                          INCONF.socksSettings.localIP);
-            const auto socksSniffingObject = GenerateSniffingObject(INCONF.socksSettings.sniffing, //
-                                                                    INCONF.socksSettings.destOverride);
+            const auto socksSniffingObject = GenerateSniffingObject(INCONF.socksSettings.sniffing,     //
+                                                                    INCONF.socksSettings.destOverride, //
+                                                                    INCONF.socksSettings.metadataOnly, //
+                                                                    INCONF.socksSettings.routeOnly);
             const auto socksInboundObject = GenerateInboundEntry("socks_IN", "socks",       //
                                                                  INCONF.listenip,           //
                                                                  INCONF.socksSettings.port, //
@@ -130,9 +134,11 @@ namespace Qv2ray::core::connection::generation::inbounds
             if (INCONF.tProxySettings.hasUDP)
                 networks << "udp";
             const auto tproxy_network = networks.join(",");
-            const auto tProxySettings = GenerateDokodemoIN("", 0, tproxy_network, 0, true);
-            const auto tproxySniffingObject = GenerateSniffingObject(INCONF.tProxySettings.sniffing, //
-                                                                     INCONF.tProxySettings.destOverride);
+            const auto tProxySettings = GenerateDokodemoIN("", 0, tproxy_network, true);
+            const auto tproxySniffingObject = GenerateSniffingObject(INCONF.tProxySettings.sniffing,     //
+                                                                     INCONF.tProxySettings.destOverride, //
+                                                                     INCONF.tProxySettings.metadataOnly, //
+                                                                     INCONF.tProxySettings.routeOnly);
             // tProxy IPv4 Settings
             {
                 LOG("Processing tProxy IPv4 inbound");

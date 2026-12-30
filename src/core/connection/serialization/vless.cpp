@@ -7,16 +7,12 @@
 
 namespace Qv2ray::core::connection
 {
-    namespace serialization::vless
+    // Trojan links have the same format as the VLESS ones, except for the credentials.
+    namespace serialization
     {
-        CONFIGROOT Deserialize(const QString &str, QString *alias, QString *errMessage)
+        static CONFIGROOT DeserializeLink(const QString &str, const QString &protocol, QString *alias, QString *errMessage)
         {
-            // must start with vless://
-            if (!str.startsWith("vless://"))
-            {
-                *errMessage = QObject::tr("VLESS link should start with vless://");
-                return CONFIGROOT();
-            }
+            const auto isTrojan = protocol == "trojan";
 
             // parse url
             QUrl url(str);
@@ -50,11 +46,11 @@ namespace Qv2ray::core::connection
                 *alias = remarks;
             }
 
-            // fetch uuid
-            const auto uuid = url.userInfo();
-            if (uuid.isEmpty())
+            // fetch uuid or password
+            const auto credential = QUrl::fromPercentEncoding(url.userInfo(QUrl::FullyEncoded).toUtf8());
+            if (credential.isEmpty())
             {
-                *errMessage = QObject::tr("missing uuid");
+                *errMessage = isTrojan ? QObject::tr("missing password") : QObject::tr("missing uuid");
                 return CONFIGROOT();
             }
 
@@ -62,10 +58,14 @@ namespace Qv2ray::core::connection
             QJsonObject outbound;
             QJsonObject stream;
 
-            QJsonIO::SetValue(outbound, "vless", "protocol");
-            QJsonIO::SetValue(outbound, host, { "settings", "vnext", 0, "address" });
-            QJsonIO::SetValue(outbound, port, { "settings", "vnext", 0, "port" });
-            QJsonIO::SetValue(outbound, uuid, { "settings", "vnext", 0, "users", 0, "id" });
+            const auto serversKey = isTrojan ? "servers" : "vnext";
+            QJsonIO::SetValue(outbound, protocol, "protocol");
+            QJsonIO::SetValue(outbound, host, { "settings", serversKey, 0, "address" });
+            QJsonIO::SetValue(outbound, port, { "settings", serversKey, 0, "port" });
+            if (isTrojan)
+                QJsonIO::SetValue(outbound, credential, { "settings", serversKey, 0, "password" });
+            else
+                QJsonIO::SetValue(outbound, credential, { "settings", serversKey, 0, "users", 0, "id" });
 
             // parse query
             QUrlQuery query(url.query());
@@ -101,12 +101,13 @@ namespace Qv2ray::core::connection
                 QJsonIO::SetValue(stream, type, "network");
 
             // handle encryption
-            QJsonIO::SetValue(outbound, getValue("encryption", "none"), { "settings", "vnext", 0, "users", 0, "encryption" });
+            if (!isTrojan)
+                QJsonIO::SetValue(outbound, getValue("encryption", "none"), { "settings", "vnext", 0, "users", 0, "encryption" });
 
             // handle flow
             const auto flow = getValue("flow");
-            const auto security = getValue("security", "none");
-            if (security == "xtls" || (!flow.isEmpty() && !flow.startsWith("xtls-rprx-vision")))
+            const auto security = getValue("security", isTrojan ? "tls" : "none");
+            if (security == "xtls" || (isTrojan && !flow.isEmpty()) || (!flow.isEmpty() && !flow.startsWith("xtls-rprx-vision")))
             {
                 *errMessage = QObject::tr("Xray no longer supports legacy XTLS");
                 return CONFIGROOT();
@@ -190,7 +191,13 @@ namespace Qv2ray::core::connection
             }
             else if (security == "tls")
             {
+                // Some Trojan links use the older name.
+                if (isTrojan)
+                    setIfPresent("peer", "tlsSettings", "serverName");
                 setIfPresent("sni", "tlsSettings", "serverName");
+                // Not supported by Xray, but the editor tells users what to do instead.
+                if (isTrojan && QStringList{ "1", "true" }.contains(getValue("allowInsecure", getValue("insecure"))))
+                    QJsonIO::SetValue(stream, true, { "tlsSettings", "allowInsecure" });
                 setIfPresent("fp", "tlsSettings", "fingerprint");
                 setIfPresent("pcs", "tlsSettings", "pinnedPeerCertSha256");
                 setIfPresent("vcn", "tlsSettings", "verifyPeerCertByName");
@@ -207,5 +214,25 @@ namespace Qv2ray::core::connection
             // return
             return root;
         }
-    } // namespace serialization::vless
+
+        CONFIGROOT vless::Deserialize(const QString &str, QString *alias, QString *errMessage)
+        {
+            if (!str.startsWith("vless://"))
+            {
+                *errMessage = QObject::tr("VLESS link should start with vless://");
+                return CONFIGROOT();
+            }
+            return DeserializeLink(str, "vless", alias, errMessage);
+        }
+
+        CONFIGROOT trojan::Deserialize(const QString &str, QString *alias, QString *errMessage)
+        {
+            if (!str.startsWith("trojan://"))
+            {
+                *errMessage = QObject::tr("Trojan link should start with trojan://");
+                return CONFIGROOT();
+            }
+            return DeserializeLink(str, "trojan", alias, errMessage);
+        }
+    } // namespace serialization
 } // namespace Qv2ray::core::connection

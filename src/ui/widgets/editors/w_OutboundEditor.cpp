@@ -11,6 +11,10 @@
 
 #define QV_MODULE_NAME "OutboundEditor"
 
+#define LOADINGCHECK                                                                                                                                 \
+    if (isLoading)                                                                                                                                   \
+        return;
+
 OutboundEditor::OutboundEditor(QWidget *parent) : QDialog(parent), tag(OUTBOUND_TAG_PROXY)
 {
     QvMessageBusConnect(OutboundEditor);
@@ -69,6 +73,9 @@ OutboundEditor::~OutboundEditor()
 
 OUTBOUND OutboundEditor::OpenEditor()
 {
+    // The constructor has already shown a warning. Accepting the dialog would drop the settings.
+    if (!pluginWidgets.value(outboundType))
+        return originalConfig;
     int resultCode = this->exec();
     return resultCode == QDialog::Accepted ? resultConfig : originalConfig;
 }
@@ -111,6 +118,7 @@ OUTBOUND OutboundEditor::generateConnectionJson()
 
 void OutboundEditor::reloadGUI()
 {
+    isLoading = true;
     tag = originalConfig["tag"].toString();
     tagTxt->setText(tag);
     outboundType = originalConfig["protocol"].toString("vmess");
@@ -119,8 +127,13 @@ void OutboundEditor::reloadGUI()
     streamSettingsWidget->SetStreamSettings(originalConfig["streamSettings"].toObject());
     //
     useFPCB->setChecked(useForwardProxy);
-    muxEnabledCB->setChecked(muxConfig["enabled"].toBool());
-    muxConcurrencyTxt->setValue(muxConfig["concurrency"].toInt());
+    muxEnabledCB->setChecked(muxConfig.value("enabled").toBool());
+    // 0 means the default value for both of them.
+    const auto concurrency = muxConfig.value("concurrency").toInt();
+    muxConcurrencyTxt->setValue(concurrency == 0 ? 8 : concurrency);
+    xudpConcurrencyTxt->setValue(muxConfig.value("xudpConcurrency").toInt());
+    const auto udp443 = muxConfig.value("xudpProxyUDP443").toString();
+    xudpUDP443CB->setCurrentText(udp443.isEmpty() ? "reject" : udp443);
     //
     const auto &settings = originalConfig["settings"].toObject();
     //
@@ -148,6 +161,7 @@ void OutboundEditor::reloadGUI()
                              tr("Please use the JsonEditor or reload the plugin."));
         reject();
     }
+    isLoading = false;
 }
 
 void OutboundEditor::on_buttonBox_accepted()
@@ -172,12 +186,26 @@ void OutboundEditor::on_tagTxt_textEdited(const QString &arg1)
 
 void OutboundEditor::on_muxEnabledCB_stateChanged(int arg1)
 {
+    LOADINGCHECK
     muxConfig["enabled"] = arg1 == Qt::Checked;
 }
 
 void OutboundEditor::on_muxConcurrencyTxt_valueChanged(int arg1)
 {
+    LOADINGCHECK
     muxConfig["concurrency"] = arg1;
+}
+
+void OutboundEditor::on_xudpConcurrencyTxt_valueChanged(int arg1)
+{
+    LOADINGCHECK
+    muxConfig["xudpConcurrency"] = arg1;
+}
+
+void OutboundEditor::on_xudpUDP443CB_currentTextChanged(const QString &arg1)
+{
+    LOADINGCHECK
+    muxConfig["xudpProxyUDP443"] = arg1;
 }
 
 void OutboundEditor::on_useFPCB_stateChanged(int arg1)
@@ -199,4 +227,29 @@ void OutboundEditor::on_outBoundTypeCombo_currentIndexChanged(int)
     useFPCB->setEnabled(hasForwardProxy);
     if (!hasForwardProxy)
         useFPCB->setToolTip(tr("Forward proxy has been disabled when using plugin outbound"));
+
+    // Hysteria2 only works with its own transport, which other protocols usually don't use. Trojan needs TLS.
+    LOADINGCHECK
+    auto stream = streamSettingsWidget->GetStreamSettings();
+    const auto isHysteriaTransport = stream.value("network").toString() == "hysteria";
+    if (outboundType == "hysteria" && !isHysteriaTransport)
+    {
+        auto tls = stream.value("tlsSettings").toObject();
+        tls["alpn"] = QJsonArray{ "h3" };
+        stream["tlsSettings"] = tls;
+        stream["network"] = "hysteria";
+        stream["security"] = "tls";
+    }
+    else if (outboundType != "hysteria" && isHysteriaTransport)
+    {
+        auto tls = stream.value("tlsSettings").toObject();
+        tls.remove("alpn");
+        stream["tlsSettings"] = tls;
+        stream.remove("network");
+        stream.remove("hysteriaSettings");
+        stream.remove("finalmask");
+    }
+    if (outboundType == "trojan" && stream.value("security").toString("none") == "none")
+        stream["security"] = "tls";
+    streamSettingsWidget->SetStreamSettings(stream);
 }

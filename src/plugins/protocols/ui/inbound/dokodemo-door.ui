@@ -88,29 +88,6 @@
      </item>
     </layout>
    </item>
-   <item row="3" column="0">
-    <widget class="QLabel" name="label_24">
-     <property name="text">
-      <string>Timeout</string>
-     </property>
-     <property name="buddy">
-      <cstring>dokoTimeoutSB</cstring>
-     </property>
-    </widget>
-   </item>
-   <item row="3" column="1">
-    <widget class="QSpinBox" name="dokoTimeoutSB">
-     <property name="minimum">
-      <number>-1</number>
-     </property>
-     <property name="maximum">
-      <number>8192</number>
-     </property>
-     <property name="value">
-      <number>300</number>
-     </property>
-    </widget>
-   </item>
    <item row="4" column="0">
     <widget class="QLabel" name="label_25">
      <property name="text">

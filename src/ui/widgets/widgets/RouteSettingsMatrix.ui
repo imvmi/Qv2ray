@@ -42,27 +42,6 @@
        </item>
       </widget>
      </item>
-     <item>
-      <widget class="QLabel" name="label_5">
-       <property name="text">
-        <string>Matcher</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QComboBox" name="domainMatcherCombo">
-       <item>
-        <property name="text">
-         <string>Original</string>
-        </property>
-       </item>
-       <item>
-        <property name="text">
-         <string>Minimal Perfect Hash Matcher</string>
-        </property>
-       </item>
-      </widget>
-     </item>
     </layout>
    </item>
    <item>

@@ -22,7 +22,7 @@ class FreedomOutboundEditor
     {
         this->content = content;
         PLUGIN_EDITOR_LOADING_SCOPE({
-            DSCB->setCurrentText(content["domainStrategy"].toString());
+            DSCB->setCurrentIndex(qMax(0, DSCB->findText(content["domainStrategy"].toString(), Qt::MatchFixedString)));
             redirectTxt->setText(content["redirect"].toString());
         })
     };

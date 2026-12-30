@@ -42,12 +42,22 @@ const Qv2rayPlugin::OutboundInfoObject BuiltinSerializer::GetOutboundInfo(const 
         obj[INFO_SERVER] = ss.address;
         obj[INFO_PORT] = ss.port;
     }
+    else if (protocol == "trojan")
+    {
+        obj[INFO_SERVER] = QJsonIO::GetValue(outbound, { "servers", 0, "address" }).toString();
+        obj[INFO_PORT] = QJsonIO::GetValue(outbound, { "servers", 0, "port" }).toInt();
+    }
+    else if (protocol == "hysteria")
+    {
+        obj[INFO_SERVER] = outbound["address"].toString();
+        obj[INFO_PORT] = outbound["port"].toInt();
+    }
     return obj;
 }
 
 const void BuiltinSerializer::SetOutboundInfo(const QString &protocol, const Qv2rayPlugin::OutboundInfoObject &info, QJsonObject &outbound) const
 {
-    if ((QStringList{ "http", "socks", "shadowsocks" }).contains(protocol))
+    if ((QStringList{ "http", "socks", "shadowsocks", "trojan" }).contains(protocol))
     {
         QJsonIO::SetValue(outbound, info[INFO_SERVER].toString(), "servers", 0, "address");
         QJsonIO::SetValue(outbound, info[INFO_PORT].toInt(), "servers", 0, "port");
@@ -57,6 +67,59 @@ const void BuiltinSerializer::SetOutboundInfo(const QString &protocol, const Qv2
         QJsonIO::SetValue(outbound, info[INFO_SERVER].toString(), "vnext", 0, "address");
         QJsonIO::SetValue(outbound, info[INFO_PORT].toInt(), "vnext", 0, "port");
     }
+    else if (protocol == "hysteria")
+    {
+        outbound["address"] = info[INFO_SERVER].toString();
+        outbound["port"] = info[INFO_PORT].toInt();
+    }
+}
+
+static QString SerializeHysteria2(const QString &alias, const QJsonObject &settings, const QJsonObject &stream)
+{
+    QUrl url;
+    url.setScheme("hysteria2");
+    url.setUserInfo(QUrl::toPercentEncoding(QJsonIO::GetValue(stream, { "hysteriaSettings", "auth" }).toString(), ":"), QUrl::StrictMode);
+    url.setHost(settings["address"].toString());
+    url.setPort(settings["port"].toInt());
+    url.setPath("/");
+    url.setFragment(alias, QUrl::DecodedMode);
+
+    QUrlQuery query;
+    const auto addItem = [&query](const QString &key, const QString &value) {
+        if (!value.isEmpty())
+            query.addQueryItem(key, QUrl::toPercentEncoding(value));
+    };
+    const auto tls = stream["tlsSettings"].toObject();
+    addItem("sni", tls["serverName"].toString());
+    addItem("pinSHA256", tls["pinnedPeerCertSha256"].toString());
+    if (tls["allowInsecure"].toBool(false))
+        addItem("insecure", "1");
+
+    QString hopPorts;
+    for (const auto mask : QJsonIO::GetValue(stream, { "finalmask", "udp" }).toArray())
+    {
+        const auto type = mask.toObject()["type"].toString();
+        const auto maskSettings = mask.toObject()["settings"].toObject();
+        if (type == "salamander")
+        {
+            addItem("obfs", type);
+            addItem("obfs-password", maskSettings["password"].toString());
+        }
+        else if (type == "udphop")
+            hopPorts = maskSettings["remotePorts"].toVariant().toString();
+    }
+    url.setQuery(query);
+
+    auto link = url.toString(QUrl::FullyEncoded);
+    // QUrl refuses a list of ports.
+    if (!hopPorts.isEmpty())
+    {
+        const auto authority = url.authority(QUrl::FullyEncoded);
+        auto newAuthority = authority;
+        newAuthority.truncate(authority.lastIndexOf(':') + 1);
+        link.replace(link.indexOf(authority), authority.length(), newAuthority + hopPorts);
+    }
+    return link;
 }
 
 const QString BuiltinSerializer::SerializeOutbound(const QString &protocol, const QString &alias, const QString &, const QJsonObject &obj,
@@ -75,14 +138,21 @@ const QString BuiltinSerializer::SerializeOutbound(const QString &protocol, cons
         }
         return url.toString();
     }
-    if (protocol == "vless")
+    if (protocol == "hysteria")
+        return SerializeHysteria2(alias, obj, objStream);
+    if (protocol == "vless" || protocol == "trojan")
     {
+        const auto isTrojan = protocol == "trojan";
+        const auto serversKey = isTrojan ? "servers" : "vnext";
         QUrl url;
         url.setFragment(QUrl::toPercentEncoding(alias));
         url.setScheme(protocol);
-        url.setHost(QJsonIO::GetValue(obj, { "vnext", 0, "address" }).toString());
-        url.setPort(QJsonIO::GetValue(obj, { "vnext", 0, "port" }).toInt());
-        url.setUserName(QJsonIO::GetValue(obj, { "vnext", 0, "users", 0, "id" }).toString());
+        url.setHost(QJsonIO::GetValue(obj, { serversKey, 0, "address" }).toString());
+        url.setPort(QJsonIO::GetValue(obj, { serversKey, 0, "port" }).toInt());
+        if (isTrojan)
+            url.setUserName(QJsonIO::GetValue(obj, { serversKey, 0, "password" }).toString(), QUrl::DecodedMode);
+        else
+            url.setUserName(QJsonIO::GetValue(obj, { serversKey, 0, "users", 0, "id" }).toString());
 
         QUrlQuery query;
         const auto addItem = [&query](const QString &key, const QString &value) {
@@ -119,7 +189,8 @@ const QString BuiltinSerializer::SerializeOutbound(const QString &protocol, cons
             addItem("type", network);
 
         const auto security = objStream["security"].toString("none");
-        if (security != "none")
+        // Trojan links use TLS by default.
+        if (security != "none" || isTrojan)
             addItem("security", security);
 
         // -------- TRANSPORT RELATED --------
@@ -176,6 +247,8 @@ const QString BuiltinSerializer::SerializeOutbound(const QString &protocol, cons
             addItem("pcs", streamValue("tlsSettings", "pinnedPeerCertSha256").toString());
             addItem("vcn", streamValue("tlsSettings", "verifyPeerCertByName").toString());
             addItem("ech", streamValue("tlsSettings", "echConfigList").toString());
+            if (isTrojan && streamValue("tlsSettings", "allowInsecure").toBool(false))
+                addItem("allowInsecure", "1");
         }
         else if (security == "reality")
         {

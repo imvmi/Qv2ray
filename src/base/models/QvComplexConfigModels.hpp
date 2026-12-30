@@ -63,6 +63,8 @@ namespace Qv2ray::base::objects::complex
         ConnectionId connectionId;
         QList<QString> outboundTags;
         QString strategyType;
+        // The balancer as it was loaded, contains the fields which Qv2ray has no option for.
+        QJsonObject originalBalancer;
         int chainPortAllocation = QV2RAY_CHAINED_OUTBOUND_PORT_ALLOCATION;
         //
         safetype::OUTBOUND realOutbound;
