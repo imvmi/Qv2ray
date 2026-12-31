@@ -39,6 +39,7 @@ class OutboundEditor
     bool isLoading = true;
     QString tag;
     void reloadGUI();
+    void AlignLabels();
     bool useForwardProxy;
     OUTBOUND generateConnectionJson();
     OUTBOUND originalConfig;

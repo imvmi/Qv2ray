@@ -4,10 +4,13 @@
 #include "ui/widgets/Qv2rayWidgetApplication.hpp"
 
 #include <QDialog>
+#include <QFormLayout>
 #include <QGraphicsEffect>
 #include <QGraphicsPixmapItem>
 #include <QGraphicsScene>
 #include <QJsonObject>
+#include <QLabel>
+#include <QLineEdit>
 #include <QPainter>
 #include <QShowEvent>
 #include <QTextCursor>
@@ -142,6 +145,44 @@ namespace Qv2ray::ui
         pColor->setColor(color);
         pColor->setStrength(factor);
         return ApplyEffectToImage(pixmap, pColor, 0);
+    }
+
+    // By default, forms on macOS keep fields at their small preferred size and center them in the window.
+    // Fill the width instead, and give all labels the same width so that the fields line up.
+    inline void AlignForms(const QList<QFormLayout *> &forms)
+    {
+        QList<QLabel *> labels;
+        int width = 0;
+        for (const auto form : forms)
+        {
+            form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+            form->setFormAlignment(Qt::AlignLeft | Qt::AlignTop);
+            form->setLabelAlignment(Qt::AlignRight);
+            // Forms inside other layouts don't always get the spacing of the style.
+            form->setHorizontalSpacing(8);
+            form->setVerticalSpacing(8);
+            for (int row = 0; row < form->rowCount(); row++)
+            {
+                const auto item = form->itemAt(row, QFormLayout::LabelRole);
+                const auto label = item ? qobject_cast<QLabel *>(item->widget()) : nullptr;
+                if (!label)
+                    continue;
+                labels << label;
+                width = qMax(width, label->sizeHint().width());
+            }
+        }
+        for (const auto label : labels)
+        {
+            label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            label->setMinimumWidth(width);
+        }
+    }
+
+    // Long values show their end after setText(), but the start is what people recognize.
+    inline void ShowTextStart(const QWidget *parent)
+    {
+        for (const auto edit : parent->findChildren<QLineEdit *>())
+            edit->setCursorPosition(0);
     }
 
     inline void FastAppendTextDocument(const QString &message, QTextDocument *doc)

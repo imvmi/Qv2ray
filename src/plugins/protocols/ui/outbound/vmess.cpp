@@ -5,6 +5,8 @@
 VmessOutboundEditor::VmessOutboundEditor(QWidget *parent) : Qv2rayPlugin::QvPluginEditor(parent)
 {
     setupUi(this);
+    // Wide enough for a whole UUID.
+    idLineEdit->setMinimumWidth(idLineEdit->fontMetrics().horizontalAdvance(QString(36, '0')) + 16);
     setProperty("QV2RAY_INTERNAL_HAS_STREAMSETTINGS", true);
     setProperty("QV2RAY_INTERNAL_HAS_FORWARD_PROXY", true);
 }

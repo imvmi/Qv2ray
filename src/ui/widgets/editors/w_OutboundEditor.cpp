@@ -47,7 +47,14 @@ OutboundEditor::OutboundEditor(QWidget *parent) : QDialog(parent), tag(OUTBOUND_
         }
     }
     outBoundTypeCombo->model()->sort(0);
+    AlignLabels();
     useForwardProxy = false;
+}
+
+void OutboundEditor::AlignLabels()
+{
+    AlignForms(QList<QFormLayout *>{ formLayout_5 } + outboundTypeStackView->findChildren<QFormLayout *>());
+    AlignForms({ formLayout_8 });
 }
 
 QvMessageBusSlotImpl(OutboundEditor)
@@ -56,7 +63,10 @@ QvMessageBusSlotImpl(OutboundEditor)
     {
         MBShowDefaultImpl;
         MBHideDefaultImpl;
-        MBRetranslateDefaultImpl;
+        case RETRANSLATE:
+            retranslateUi(this);
+            AlignLabels();
+            break;
         case UPDATE_COLORSCHEME: break;
     }
 }
@@ -161,6 +171,7 @@ void OutboundEditor::reloadGUI()
                              tr("Please use the JsonEditor or reload the plugin."));
         reject();
     }
+    ShowTextStart(this);
     isLoading = false;
 }
 
