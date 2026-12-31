@@ -18,13 +18,12 @@ jobs:
     name: Check the version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - name: Compare the tag with makespec
-        # The update check of installed apps compares their built-in version with the tag.
+      - name: Check the tag
+        # The tag is the version of the app, and installed apps compare it with their own.
         run: |
-          version="v$(cat makespec/VERSION)$(cat makespec/VERSIONSUFFIX)"
-          if [[ "$GITHUB_REF_NAME" != "$version" ]]; then
-            echo "::error::The tag is $GITHUB_REF_NAME, but makespec/VERSION and VERSIONSUFFIX say $version. Change makespec/VERSION, or use the tag $version."
+          number='(0|[1-9][0-9]*)'
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v$number\.$number\.$number(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$ ]]; then
+            echo "::error::The tag is $GITHUB_REF_NAME. Use something like v2.8.0, or v2.8.0-beta.1 for a prerelease."
             exit 1
           fi
 
@@ -35,6 +34,7 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 60
     env:
+      _QV2RAY_VERSION_TAG_: ${{ github.ref_name }}
       _QV2RAY_BUILD_INFO_: Qv2ray built from GitHub Actions
       _QV2RAY_BUILD_EXTRA_INFO_: ${{ github.sha }}-macos-arm64
     steps:
@@ -47,7 +47,9 @@ jobs:
       - name: Install build tools
         run: brew list ninja >/dev/null 2>&1 || brew install ninja
       - name: Build
-        run: ./scripts/build-macos-arm64.sh
+        # The build number goes up with every tag, and stays the same when a run is repeated.
+        # It starts above 7003, the last one that was set by hand.
+        run: _QV2RAY_BUILD_NUMBER_=$((7000 + GITHUB_RUN_NUMBER)) ./scripts/build-macos-arm64.sh
       - name: Check architecture, dependencies and signatures
         run: ./scripts/verify-macos-arm64.sh build-macos-arm64/Qv2ray.dmg
       - uses: actions/upload-artifact@v6

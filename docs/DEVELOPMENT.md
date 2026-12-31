@@ -26,17 +26,20 @@ QT_ROOT_DIR=~/Qt/6.8.3/macos ./scripts/build-macos-arm64.sh
 
 ### 发布新版本
 
-1. 修改 [`makespec/VERSION`](../makespec/VERSION) 并合并到 `dev`。版本号必须高于用户已安装的版本，应用的“检查更新”才会提示。
-2. 在 `dev` 的最新提交上创建并推送标签，标签是 `v` 加版本号：
+1. 在 `dev` 的最新提交上创建并推送标签，标签是 `v` 加版本号，不需要修改任何文件：
 
    ```bash
    git tag v2.8.0
    git push origin v2.8.0
    ```
 
-3. 等待 [CI](https://github.com/imvmi/Qv2ray/actions/workflows/macos-arm64.yml) 完成。对应的 Release 不存在时会自动创建，也可以直接在 GitHub 上创建带新标签的 Release。
+2. 等待 [CI](https://github.com/imvmi/Qv2ray/actions/workflows/macos-arm64.yml) 完成。对应的 Release 不存在时会自动创建，也可以直接在 GitHub 上创建带新标签的 Release。
 
-标签与 `makespec` 中的版本号不一致时，CI 会立即报错，不会构建。预发布版本在 [`makespec/VERSIONSUFFIX`](../makespec/VERSIONSUFFIX) 中填写后缀，例如 `-beta.1`，标签相应为 `v2.8.0-beta.1`，自动创建的 Release 会标记为预发布。
+应用的版本号取自标签，必须高于用户已安装的版本，“检查更新”才会提示。后缀可以省略；带后缀的标签（例如 `v2.8.0-beta.1`）是预发布版本，自动创建的 Release 会标记为预发布。标签格式不对时，CI 会立即报错，不会构建。
+
+内部构建号是 7000 加上 CI 的运行序号，每个新标签都会自动增加，重跑同一次构建时不变。重命名工作流文件会让序号从 1 重新开始，届时需要调大 `macos-arm64.yml` 中的 7000。
+
+本地构建使用当前提交之前最近的标签作为版本号，构建号为 0。没有标签时版本号是 0.0.0，可以先运行 `git fetch --tags`，或用环境变量 `_QV2RAY_VERSION_TAG_=v2.8.0` 指定。
 
 ## 目录结构
 
