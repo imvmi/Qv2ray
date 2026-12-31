@@ -7,6 +7,13 @@
 
 using namespace Qv2ray::base;
 
+// Qt looks up the text of standard dialog buttons in this context. Its own translations are not in the app,
+// so translate the buttons that we use here.
+[[maybe_unused]] constexpr const char *STANDARD_BUTTON_TEXTS[] = {
+    QT_TRANSLATE_NOOP("QPlatformTheme", "OK"),   QT_TRANSLATE_NOOP("QPlatformTheme", "Cancel"), QT_TRANSLATE_NOOP("QPlatformTheme", "&Yes"),
+    QT_TRANSLATE_NOOP("QPlatformTheme", "&No"), QT_TRANSLATE_NOOP("QPlatformTheme", "Ignore"),
+};
+
 // path searching list.
 QStringList getLanguageSearchPaths()
 {

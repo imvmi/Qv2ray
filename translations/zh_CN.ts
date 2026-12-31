@@ -1185,6 +1185,10 @@ tcp+local://、https+local://、h2c+local://、quic+local://</translation>
   <context>
     <name>OutboundEditor</name>
     <message>
+      <source>Basic Settings</source>
+      <translation>基本设置</translation>
+    </message>
+    <message>
       <source>Edit Connection Settings</source>
       <translation>编辑连接设置</translation>
     </message>
@@ -1222,7 +1226,7 @@ tcp+local://、https+local://、h2c+local://、quic+local://</translation>
     </message>
     <message>
       <source>Use Mux</source>
-      <translation>使用Mux</translation>
+      <translation>使用 Mux</translation>
     </message>
     <message>
       <source>Enabled</source>
@@ -4101,6 +4105,29 @@ xtls-rprx-vision 会阻断 UDP 443 端口，让浏览器改用 TCP 而不是 QUI
     <message>
       <source>Xray requires TLS or REALITY for Trojan, unless the server is in a private network.</source>
       <translation>Xray 要求 Trojan 使用 TLS 或 REALITY，服务器在内网时除外。</translation>
+    </message>
+  </context>
+  <context>
+    <name>QPlatformTheme</name>
+    <message>
+      <source>OK</source>
+      <translation>确定</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>取消</translation>
+    </message>
+    <message>
+      <source>&amp;Yes</source>
+      <translation>是</translation>
+    </message>
+    <message>
+      <source>&amp;No</source>
+      <translation>否</translation>
+    </message>
+    <message>
+      <source>Ignore</source>
+      <translation>忽略</translation>
     </message>
   </context>
 </TS>

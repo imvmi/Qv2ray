@@ -93,6 +93,7 @@ class StreamSettingsWidget
 
   private:
     QvMessageBusSlotDecl;
+    void AlignLabels();
     void UpdateNotice();
     // "finalmask" is a list, change or remove one of its members.
     void SetUdpMask(const QString &type, const QString &key, const QString &value);

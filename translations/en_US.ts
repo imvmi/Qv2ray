@@ -1178,6 +1178,10 @@ tcp+local://, https+local://, h2c+local://, quic+local://</source>
 <context>
     <name>OutboundEditor</name>
     <message>
+        <source>Basic Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Edit Connection Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3957,6 +3961,29 @@ Maybe you have downloaded the wrong core?</source>
     </message>
     <message>
         <source>Xray requires TLS or REALITY for Trojan, unless the server is in a private network.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>QPlatformTheme</name>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Yes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;No</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

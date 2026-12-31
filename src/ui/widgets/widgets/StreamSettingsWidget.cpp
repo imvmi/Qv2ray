@@ -11,6 +11,7 @@ constexpr auto EARLY_DATA_HEADER_NAME = "Sec-WebSocket-Protocol";
 StreamSettingsWidget::StreamSettingsWidget(QWidget *parent) : QWidget(parent)
 {
     setupUi(this);
+    AlignLabels();
     // What Xray uses if it's empty.
     fingerprintCB->lineEdit()->setPlaceholderText("chrome");
     // Don't move the other options when there is no page to show.
@@ -26,12 +27,19 @@ QvMessageBusSlotImpl(StreamSettingsWidget)
     {
         case RETRANSLATE:
             retranslateUi(this);
+            AlignLabels();
             UpdateNotice();
             break;
         case UPDATE_COLORSCHEME:
         case HIDE_WINDOWS:
         case SHOW_WINDOWS: break;
     }
+}
+
+void StreamSettingsWidget::AlignLabels()
+{
+    for (const auto page : { tab_3, tab, tab_2 })
+        AlignForms(page->findChildren<QFormLayout *>());
 }
 
 QJsonObject StreamSettingsWidget::GetStreamSettings() const
@@ -195,6 +203,7 @@ void StreamSettingsWidget::SetStreamSettings(const QJsonObject &settings)
         soMarkSpinBox->setValue(stream.sockopt.mark);
         tcpKeepAliveIntervalSpinBox->setValue(stream.sockopt.tcpKeepAliveInterval);
     }
+    ShowTextStart(this);
     UpdateNotice();
     isLoading = false;
 }
